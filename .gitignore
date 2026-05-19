@@ -1,0 +1,83 @@
+# --- OS files ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# --- IDE / Editor ---
+.vscode/
+.idea/
+.zed/
+.fleet/
+.nova/
+*.sw?
+*.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+.phpactor.json
+
+# --- PHP / Laravel (dscondominio-api-v2) ---
+/vendor/
+dscondominio-api-v2/vendor/
+dscondominio-api/images/php/app/vendor/
+.env
+.env.backup
+.env.production
+auth.json
+Homestead.json
+Homestead.yaml
+/storage/*.key
+/storage/pail
+dscondominio-api-v2/storage/*.key
+dscondominio-api-v2/storage/pail
+/public/build/
+/public/hot/
+/public/storage/
+dscondominio-api-v2/public/build/
+dscondominio-api-v2/public/hot/
+dscondominio-api-v2/public/storage/
+*.phpunit.cache
+/.phpunit.cache
+.phpunit.result.cache
+bootstrap/cache/*.php
+dscondominio-api-v2/bootstrap/cache/*.php
+dscondominio-api-v2/storage/framework/cache/data/
+dscondominio-api-v2/storage/framework/testing/
+dscondominio-api-v2/storage/logs/.gitkeep
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# --- Node / Frontend (dscondominio-v2, dscondominio) ---
+node_modules/
+dscondominio-v2/node_modules/
+dscondominio-v2/dist/
+dscondominio-v2/dist-ssr/
+dscondominio/node_modules/
+dscondominio/dist/
+
+# --- Logs ---
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# --- Env / Secrets ---
+.env.local
+.env.*.local
+*.local
+
+# --- Docker ---
+docker-compose.override.yml
+
+# --- Legacy (dscondominio-api) ---
+dscondominio-api/images/php/app/.env
+dscondominio-api/images/php/app/public/arquivos
