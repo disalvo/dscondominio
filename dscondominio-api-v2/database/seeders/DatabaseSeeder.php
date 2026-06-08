@@ -18,7 +18,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             TestUserSeeder::class,
             ComunicadosSeeder::class,
-            RecursosSeeder::class
+            RecursosSeeder::class,
+            DocumentosSeeder::class,
         ]);
     }
 }
