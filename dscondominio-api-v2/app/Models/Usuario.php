@@ -37,6 +37,10 @@ class Usuario extends BaseModel implements Authenticatable
         'email_boletos',
         'email_reservas',
         'email_documentos',
+        'password_reset_token',
+        'password_reset_expires_at',
+        'password_reset_requested_at',
+        'login_blocked',
     ];
 
     protected $appends = [
@@ -44,7 +48,8 @@ class Usuario extends BaseModel implements Authenticatable
     ];
 
     protected $casts = [
-        'atualizacao_cadastral' => 'array'
+        'atualizacao_cadastral' => 'array',
+        'login_blocked' => 'boolean',
     ];
 
     public function condominio()
