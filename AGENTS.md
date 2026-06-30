@@ -107,6 +107,44 @@ if ($user->login_blocked) {
 - **Não** testam envio real de email (Mail facade com `Mail::send()` e views não é capturado por `MailFake` — usa Mailable objects se precisar de asserções de envio)
 - Testam: fluxo feliz, rate limit, token expirado, token inválido, senha fraca, bloqueio/desbloqueio de login
 
+## Frontend (React) — Project Structure
+
+The frontend lives in `dscondominio-v2/` and follows this structure:
+
+```
+dscondominio-v2/src/
+├── main.tsx                    # Entry point (BrowserRouter, HelmetProvider, Toaster)
+├── App.tsx                     # Routes definition
+├── index.css                   # Tailwind CSS 4 import
+├── services/
+│   └── api.ts                  # Axios instance (Authorization-Key header, 401 handling)
+├── stores/
+│   └── authStore.ts            # Zustand store with persist (user, token, auth status)
+├── hooks/
+│   └── useResetPassword.ts     # Hook: password reset form state, strength validation, API call
+├── components/
+│   └── ResetPassword/
+│       ├── PasswordStrengthIndicator.tsx  # Visual indicator (bar + checklist)
+│       └── ResetPasswordView.tsx          # Form rendering (pure component)
+├── pages/
+│   └── ResetPassword/
+│       ├── ResetPasswordPage.tsx          # Thin orchestrator (hook → view → toast → navigate)
+│       └── ResetPasswordPage.test.tsx     # 8 tests (strength, confirmation, submit, error states)
+├── test/
+│   └── setup.ts               # Vitest setup (@testing-library/jest-dom)
+└── config/
+    └── menu.ts                # (planned) Sidebar menu configuration
+```
+
+### Password Reset Feature (Indicador de Força + Confirmação)
+
+- **Route:** `/reset-password?token=XXX`
+- **Hook:** `useResetPassword` — validação em tempo real de 5 critérios (8+ chars, maiúscula, minúscula, número, especial)
+- **3 níveis de força:** Fraca (<3), Boa (≥3), Ótima (todos)
+- **Botão desabilitado** até senha = Ótima E confirmação coincidir
+- **API call:** `POST /api/v1/password/reset` com `{token, senha}`
+- **Testes:** 8 testes (renderização, token ausente, força, confirmação, submit, erro)
+
 ## Testing (Vitest)
 
 Run tests inside frontend container: `make npm.run test`
