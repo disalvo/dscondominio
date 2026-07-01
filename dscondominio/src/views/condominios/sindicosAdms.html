@@ -1,0 +1,32 @@
+<div class="modal fade">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" ng-bind="tituloModal"></h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="" name="form">
+                    <p>Insira os nomes dos usuários que poderão realizar atividades administrativas e gerenciamento do condomínio.</p>
+                    <div class="form-group">
+                        <label for="condominio">Condomínio <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="condominio" ng-model="condominio.nome" disabled="disabled" />
+                    </div>
+                        <div class="form-group">
+                            <label for="sindicos">Síndicos/Adms <span class="text-danger">*</span></label>
+                            <select kendo-multi-select id="sindicos" k-options="optSindicos" k-ng-model="condominio.sindicos"></select>
+
+                        </div>
+                    </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="fechar()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancelar
+                </button>
+                <button type="button" ng-click="salvar()" class="btn btn-success" ng-disabled="form.$invalid">
+                    <i class="fa fa-check"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

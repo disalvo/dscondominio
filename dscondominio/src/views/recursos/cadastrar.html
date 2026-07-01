@@ -1,0 +1,101 @@
+<div class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Cadastrar Área Comum</h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="">
+                    <div class="form-group">
+                        <label for="nome">Área Comum</label>
+                        <input id="nome" type="text" class="form-control" ng-model="recurso.nome" />
+                    </div>
+                    <div class="form-group">
+                        <label for="agendamento">Agendamento </label>
+                        <select class="form-control" id="agendamento" ng-model="recurso.agendamento" ng-change="onChangeAgendamento()">
+                            <option ng-repeat="r in tiposAgendamento track by $index" ng-value="r.id" ng-bind="r.titulo"></option>
+                        </select>
+                    </div>
+                    <div class="form-group" ng-show="recurso.agendamento === 'horario'">
+                        <label for="">Horário de funcionamento </label>
+                        <div class="row">
+                            <div class="col">
+                                De
+                                <input kendo-time-picker
+                                       id="horario_funcionamento_inicio"
+                                       ng-model="recurso.horario_funcionamento.inicio"
+                                       k-options="optDateTimePicker"
+                                       ng-required="recurso.agendamento === 'horario'"
+                                       onkeypress="return false"
+                                       style="width: 100%;" />
+                            </div>
+                            <div class="col">
+                                às
+                                <input kendo-time-picker
+                                       id="horario_funcionamento_fim"
+                                       ng-model="recurso.horario_funcionamento.fim"
+                                       k-options="optDateTimePicker"
+                                       ng-required="recurso.agendamento === 'horario'"
+                                       onkeypress="return false"
+                                       style="width: 100%;" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="termo_compromisso">Termo de Compromisso </label>
+                        <select class="form-control" id="termo_compromisso" ng-model="recurso.termo_compromisso_id">
+                            <option ng-repeat="r in termoCompromisso track by $index" ng-value="r.id" ng-bind="r.titulo"></option>
+                        </select>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fa fa-info"></i> Se for selecionado um termo de compromisso, ele será enviado como anexo
+                        no email de confirmação da reserva, no qual o morador recebe.
+                    </div>
+
+                    <div class="form-group">
+                        <md-switch class="md-primary" md-no-ink aria-label="Switch No Ink" ng-model="recurso.config.reservasConfirmacaoAutomatica">
+                            Confirmação automática
+                        </md-switch>
+                        <p class="form-text text-muted"><i class="fa fa-info-circle"></i> Confirmar automaticamente assim que reserva for solicitada.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <md-switch class="md-primary" md-no-ink aria-label="Switch No Ink" ng-model="recurso.config.reservasLimitarQtde" ng-change="onChangeReservasLimitarQtde(event)">
+                            Limitar quantidade de reservas
+                        </md-switch>
+                        <table ng-show="recurso.config.reservasLimitarQtde" class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Período</th>
+                                    <th>Quantidade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <select name="configLimiteReservaPeriodo" class="form-control" ng-model="recurso.config.reservasLimitePeriodo" disabled>
+                                            <option value="semanal">Semanal</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="number" step="1" ng-model="recurso.config.reservasLimiteQtde" class="form-control" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="fechar()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancelar
+                </button>
+                <button type="button" ng-click="ok()" class="btn btn-success" data-dismiss="modal" ng-disabled="!habilitarBotaoSalvar()">
+                    <i class="fa fa-check"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

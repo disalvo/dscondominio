@@ -1,0 +1,66 @@
+<div class="animated fadeIn">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Adicionar documento</strong>
+                </div>
+                <div class="card-body">
+                    <form action="">
+                        <div class="form-group" ng-show="condominios.length > 0">
+                            <label for="condominios">Condomínio:</label>
+                            <select id="condominios" ng-model="condominioId" class="form-control"
+                                    ng-options="c.id as c.nome for c in condominios track by c.id"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="files">Documento <span class="text-danger" ng-show="getTipoNome(documento.tipo_id) !== 'comunicado'">*</span></label>
+                            <input id="files" name="files" type="file" kendo-upload k-options="uploadOptions" />
+
+                            <span class="help-block">
+                                <i class="fa fa-info-circle"></i> Extensões aceitas: {{uploadOptions.validation.allowedExtensions.join(', ')}}
+                            </span><br />
+                            <span class="help-block">
+                                <i class="fa fa-info-circle"></i> Tamanho máximo: 50MB
+                            </span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="imagemEmail">Imagem para email</label>
+                            <input id="imagemEmail" name="imagemEmail" type="file" kendo-upload k-options="uploadOptionsImagemEmail" />
+
+                            <span class="help-block">
+                                <i class="fa fa-info-circle"></i> Se enviada essa imagem, ela será incluída no corpo do email.
+                            </span><br />
+                            <span class="help-block">
+                                <i class="fa fa-info-circle"></i> Extensões aceitas: {{uploadOptionsImagemEmail.validation.allowedExtensions.join(', ')}}
+                            </span><br />
+                            <span class="help-block">
+                                <i class="fa fa-info-circle"></i> Tamanho máximo: 1MB
+                            </span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="titulo">Título <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="titulo" ng-model="documento.titulo"/>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="titulo">Tipo <span class="text-danger">*</span></label>
+                            <select class="form-control" id="tipo" ng-model="documento.tipo_id">
+                                <option ng-repeat="tipo in tipos track by $index" ng-value="tipo.id"
+                                        ng-bind="tipo.nome"></option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <button type="button" class="btn btn-success" ng-click="enviar()" ng-disabled="enviando">
+                        <i class="fa fa-check" ng-show="!enviando"></i>
+                        <i class="fa fa-spin fa-spinner" ng-show="enviando"></i>
+                        Enviar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

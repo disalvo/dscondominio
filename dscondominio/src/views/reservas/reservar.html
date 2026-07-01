@@ -1,0 +1,90 @@
+<div class="animated fadeIn">
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <strong>Reservar</strong>
+        </div>
+        <div class="card-body">
+          <form action="">
+
+            <p>Informe a área comum que deseja reservar e iremos verificar a disponibilidade.</p>
+
+            <div class="form-group" ng-show="possuiPermissao(['A'])">
+              <label for="condominios">Condomínio:</label>
+              <select
+                  id="condominios"
+                  ng-model="condominioSelecionado"
+                  class="form-control"
+                  ng-options="c.id as c.nome for c in condominios track by c.id"
+                  ng-change="onSelectCondominio()"
+              ></select>
+            </div>
+
+            <div class="form-group" ng-show="possuiPermissao(['A', 'Z', 'S']) && condominioSelecionado !== null">
+              <label for="unidades">Unidade: <span class="text-danger">*</span></label>
+              <select kendo-combo-box
+                      id="unidades"
+                      ng-model="reserva.solicitante"
+                      class="form-control"
+                      style="width: 100%;"
+                      ng-required="true"
+                      k-options="unidadesOpt"
+                      k-rebind="unidadesOpt"
+              ></select>
+            </div>
+
+            <div class="form-group" ng-show="condominioSelecionado !== null">
+              <label for="recurso">Área comum: <span class="text-danger">*</span></label>
+              <select class="form-control" id="recurso" ng-model="reserva.recurso_id" ng-change="selecionarRecurso()">
+                <option ng-repeat="r in recursos track by $index" ng-value="r.id" ng-bind="r.nome"></option>
+              </select>
+            </div>
+
+            <div class="form-group" ng-show="recursoSelecionado !== null">
+              <input kendo-date-picker
+                     k-ng-model="dataSelecionada"
+                     k-options="optDatePicker"
+                     k-rebind="optDatePicker"
+                     style="width: 100%;"
+                     onkeypress="return false"
+                     onpaste="return false"
+              />
+            </div>
+            <div class="form-group">
+              <input kendo-time-picker
+                id="timePicker"
+                ng-model="str"
+                k-ng-model="horarioSelecionado"
+                k-options="optTimePicker"
+                k-rebind="optTimePicker"
+                style="width: 100%;"
+                ng-show="dataSelecionada !== null && recursoSelecionado.agendamento === 'horario'"
+              />
+            </div>
+
+            <div class="form-group" ng-show="showTermoAceite === true">
+              <button type="button" class="btn btn-default" ng-click="downloadTermo()">
+                <i class="fa fa-download"></i>
+                Ver termo
+              </button>
+            </div>
+
+            <div class="form-group form-check" ng-show="showTermoAceite === true">
+              <input type="checkbox" class="form-check-input" id="aceite" ng-model="reserva.aceite">
+              <label class="form-check-label" for="aceite">Estou de acordo com o termo de responsabilidade</label>
+            </div>
+
+          </form>
+        </div>
+        <div class="card-footer">
+          <button type="button" class="btn btn-success" ng-click="enviar()" ng-disabled="enviando">
+            <i class="fa fa-check" ng-show="!enviando"></i>
+            <i class="fa fa-spin fa-spinner" ng-show="enviando"></i>
+            Reservar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

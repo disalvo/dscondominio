@@ -1,0 +1,40 @@
+<div class="animated fadeIn">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <strong ng-bind="tituloCard"></strong>
+        </div>
+        <div class="card-body">
+          <div class="col-md-12">
+            <form>
+              <div class="form-row align-items-center">
+                <div class="col-md-2">
+                  <label class="mr-sm-2" for="referencia">Referência</label>
+                  <input kendo-date-picker
+                         k-ng-model="filtro.referencia"
+                         k-options="optDatePicker"
+                         k-rebind="optDatePicker"
+                         style="width: 100%;"
+                         onkeypress="return false"
+                         onpaste="return false"
+                         id="referencia"
+                  />
+                </div>
+                <div class="col-auto my-1">
+                  <button class="btn btn-primary" style="margin-top: 28px;" ng-click="filtrar()">
+                    <i class="fa fa-filter"></i> Buscar
+                  </button>
+                </div>
+              </div>
+            </form>
+            <hr />
+          </div>
+          <div class="col-md-12">
+            <kendo-grid id="grid" k-options="gridConfig" k-rebind="gridConfig"></kendo-grid>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

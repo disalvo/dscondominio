@@ -1,0 +1,64 @@
+<div class="modal fade">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" ng-bind="tituloModal"></h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="card anuncio">
+                    <div class="card-body text-center">
+                      <div class="text-muted text-uppercase font-weight-bold anuncio-titulo" ng-bind="obj.titulo"></div>
+                      <div>
+                        <img src="{{urlImagens}}{{obj.logo}}" alt="{{obj.titulo}}" class="img-thumbnail">
+                      </div>
+                      <div class="text-value-xs py-3">
+                        {{ obj.descricao }}
+                      </div>
+                      <div class="text-value-xs py-3" ng-if="obj.preco != null">
+                        Valor: R${{obj.preco}}
+                      </div>
+                      <ul class="anuncio-icones">
+                        <li ng-if="obj.telefone">
+                          <a href="tel:{{obj.telefone}}">
+                            <i class="fa fa-2x fa-phone"></i>
+                          </a>
+                        </li>
+                        <li ng-if="obj.whatsapp">
+                          <a href="{{obj.whatsapp}}" target="_blank">
+                            <i class="fa fa-2x fa-whatsapp"></i>
+                          </a>
+                        </li>
+                        <li ng-if="obj.instagram != null">
+                          <a href="https://instagram.com/{{obj.instagram}}" target="_blank">
+                            <i class="fa fa-2x fa-instagram"></i>
+                          </a>
+                        </li>
+                        <li ng-if="obj.facebook != null">
+                          <a href="https://facebook.com/{{obj.facebook}}" target="_blank">
+                            <i class="fa fa-2x fa-facebook"></i>
+                          </a>
+                        </li>
+                        <li ng-if="obj.site!= null">
+                          <a href="{{obj.site}}" target="_blank">
+                            <i class="fa fa-2x fa-chrome"></i>
+                          </a>
+                        </li>
+                        <li ng-if="obj.email">
+                          <a href="mailto:{{obj.email}}">
+                            <i class="fa fa-2x fa-envelope-o"></i>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+                    <div class="card-footer"></div>
+                  </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="fechar()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

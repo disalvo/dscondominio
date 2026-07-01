@@ -1,0 +1,110 @@
+<div class="modal fade">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" ng-bind="tituloModal"></h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="" name="form">
+                    <div class="form-group">
+                        <label for="nome">Nome <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control maiusculo" id="nome" ng-model="condominio.nome" ng-required="true" />
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-sm-10">
+                            <label for="cnpj">CNPJ</label>
+                            <input type="text" class="form-control" id="cnpj" name="cnpj" ng-model="condominio.cnpj" ui-br-cnpj-mask ng-required="true" />
+                            <span class="text-danger" ng-show="form.cnpj.$touched && form.cnpj.$invalid">
+                                    CNPJ inválido
+                                </span>
+                        </div>
+                        <div class="form-group col-sm-2">
+                            <label for="codigo_erp">Código ERP</label>
+                            <input type="text" class="form-control" id="codigo_erp" ng-model="condominio.codigo_erp" maxlength="4" />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-sm-10">
+                            <label for="cep">CEP <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="cep" ng-model="condominio.cep" ui-mask="99999-999" ng-required="true" />
+                        </div>
+                        <div class="col-sm-2">
+                            <button type="button" class="btn btn-primary" ng-click="buscarCep()" ng-disabled="condominio.cep == undefined || condominio.cep == ''" style="margin-top: 29px;">Buscar CEP</button>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-sm-10">
+                            <label for="endereco">Endereço <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control maiusculo" id="endereco" ng-model="condominio.endereco" ng-required="true" />
+                        </div>
+                        <div class="form-group col-sm-2">
+                            <label for="numero">Número <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control maiusculo" id="numero" ng-model="condominio.numero" ng-required="true" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bairro">Bairro <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control maiusculo" id="bairro" ng-model="condominio.bairro" ng-required="true" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cidade">Cidade <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control maiusculo" id="cidade" ng-model="condominio.cidade" ng-required="true" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estado">Estado <span class="text-danger">*</span></label>
+                        <select class="form-control" id="estado" ng-model="condominio.estado" ng-required="true">
+                            <option value="AC">ACRE</option>
+                            <option value="AL">ALAGOAS</option>
+                            <option value="AP">AMAPÁ</option>
+                            <option value="AM">AMAZONAS</option>
+                            <option value="BA">BAHIA</option>
+                            <option value="CE">CEARÁ</option>
+                            <option value="DF">DISTRITO FEDERAL</option>
+                            <option value="ES">ESPÍRITO SANTO</option>
+                            <option value="GO">GOIÁS</option>
+                            <option value="MA">MARANHÃO</option>
+                            <option value="MT">MATO GROSSO</option>
+                            <option value="MS">MATO GROSSO DO SUL</option>
+                            <option value="MG">MINAS GERAIS</option>
+                            <option value="PA">PARÁ</option>
+                            <option value="PB">PARAÍBA</option>
+                            <option value="PR">PARANÁ</option>
+                            <option value="PE">PERNAMBUCO</option>
+                            <option value="PI">PIAUÍ</option>
+                            <option value="RJ">RIO DE JANEIRO</option>
+                            <option value="RN">RIO GRANDE DO NORTE</option>
+                            <option value="RS">RIO GRANDE DO SUL</option>
+                            <option value="RO">RONDÔNIA</option>
+                            <option value="RR">RORAIMA</option>
+                            <option value="SC">SANTA CATARINA</option>
+                            <option value="SP">SÃO PAULO</option>
+                            <option value="SE">SERGIPE</option>
+                            <option value="TO">TOCANTINS</option>
+                        </select>
+                    </div>
+
+                    <!--<div class="form-group">
+                        <label for="cidade">Dias de limite para reserva <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="diasLimiteReserva" ng-model="condominio.config.diasLimiteReserva" ng-required="true" />
+                        <p class="help-block">Quantidade de dias de antecedência que é possível solicitar reserva.</p>
+                    </div>-->
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="fechar()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancelar
+                </button>
+                <button type="button" ng-click="salvar()" class="btn btn-success" ng-disabled="form.$invalid">
+                    <i class="fa fa-check"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

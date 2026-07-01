@@ -1,0 +1,172 @@
+<div class="animated fadeIn">
+    <div class="row">
+
+        <div class="col-sm-6 col-lg-4" ng-show="possuiPermissao(['Z'])">
+            <div class="card text-white bg-primary">
+                <div class="card-body pb-0">
+                    <div class="btn-group float-right">
+                    </div>
+                    <h4 class="mb-0">{{zelador.countReservasAguardandoVistoria}}</h4>
+                    <p>
+                        <i class="fa fa-calendar"></i> Reservas aguardando vistoria
+                    </p>
+                </div>
+                <div class="card-footer text-white bg-primary">
+                        <button class="btn btn-sm btn-primary pull-right" ui-sref="app.reservas.aguardando-vistoria">
+                            <i class="fa fa-arrow-circle-right"></i> Ver
+                        </button>
+                    </div>
+            </div>
+        </div>
+
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" ng-show="possuiPermissao(['A', 'S'])">
+                <div class="card">
+                    <div class="card-header">
+                        Reservas Pendentes
+                    </div>
+                    <div class="card-body">
+                        <kendo-grid id="gridReservasPendentes" k-options="optGridReservasPendentes" k-rebind="optGridReservasPendentes"
+                        />
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-12 col-sm-12 col-xs-12" ng-show="possuiPermissao(['M'])">
+                <div class="card">
+                    <div class="card-header">
+                        Reservas
+                    </div>
+                    <div class="card-body" ng-show="load.reservas">
+                        <div class="fa-3x text-center">
+                            <i class="fa fa-spin fa-spinner"></i>
+                        </div>
+                    </div>
+                    <div class="card-body" ng-hide="load.reservas">
+                        <div role="alert" class="alert alert-info" ng-show="reservas.length === 0">
+                            <strong>Aviso!</strong> Não há reservas para serem exibidas.
+                        </div>
+
+                        <div class="table-responsive" ng-show="reservas.length > 0">
+                            <table class="table table-hover table-outline mb-0">
+                                <thead class="thead-light">
+                                <tr>
+                                    <th>Data</th>
+                                    <th class="d-none d-sm-table-cell">Horário</th>
+                                    <th class="d-none d-md-table-cell">Local</th>
+                                    <th>Situação</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr ng-repeat="d in reservas track by $index">
+                                    <td ng-bind="d.data"></td>
+                                    <td class="d-none d-sm-table-cell" ng-bind="d.horario"></td>
+                                    <td class="d-none d-md-table-cell" ng-bind="d.recurso"></td>
+                                    <td ng-bind="d.statusStr"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer" ng-hide="load.reservas">
+                        <button class="btn btn-sm btn-primary pull-rigth" ui-sref="app.reservas.listar">
+                            <i class="fa fa-arrow-circle-right"></i> Ver todas
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-12 col-sm-12 col-xs-12" ng-show="possuiPermissao(['M'])">
+                <div class="card">
+                    <div class="card-header">
+                        Boletos
+                    </div>
+                    <div class="card-body" ng-show="load.boletos">
+                        <div class="fa-3x text-center">
+                            <i class="fa fa-spin fa-spinner"></i>
+                        </div>
+                    </div>
+                    <div class="card-body" ng-hide="load.boletos">
+                        <div role="alert" class="alert alert-info" ng-show="boletos.length === 0">
+                            <strong>Aviso!</strong> Não há boletos para serem exibidos.
+                        </div>
+
+                        <div class="table-responsive" ng-show="boletos.length > 0">
+                            <table class="table table-hover table-outline mb-0">
+                                <thead class="thead-light">
+                                <tr>
+                                    <th>Referência</th>
+                                    <th>Valor</th>
+                                    <th class="d-none d-md-table-cell">Descrição</th>
+                                    <th>Situação</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr ng-repeat="d in boletos track by $index">
+                                    <td ng-bind="d.referenciaStr"></td>
+                                    <td ng-bind="d.valor | currency"></td>
+                                    <td class="d-none d-md-table-cell" ng-bind="d.descricao"></td>
+                                    <td>
+                                        <span class="badge" ng-class="d.status === 'pago' ? 'badge-success': 'badge-warning'" ng-bind="d.statusStr"></span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button class="btn btn-primary" ng-hide="d.status === 'pago'" ng-click="download(d.download)" title="Download">
+                                                <i class="fa fa-download"></i>
+                                            </button>
+                                            <button class="btn btn-primary" ng-hide="d.status === 'pago'" ng-click="copiar(d.linha_digitavel)" title="Copiar código de barras">
+                                                <i class="fa fa-barcode"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer" ng-hide="load.boletos">
+                        <button class="btn btn-sm btn-primary pull-rigth" ui-sref="app.boletos.listar">
+                            <i class="fa fa-arrow-circle-right"></i> Ver todos
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-12 col-sm-12 col-xs-12" ng-show="possuiPermissao(['M'])">
+                <div class="card">
+                    <div class="card-header">
+                        Enquetes
+                    </div>
+                    <div class="card-body" ng-show="load.enquetes">
+                        <div class="fa-3x text-center">
+                            <i class="fa fa-spin fa-spinner"></i>
+                        </div>
+                    </div>
+                    <div class="card-body" ng-hide="load.enquetes">
+                        <div role="alert" class="alert alert-info" ng-show="enquetes.length === 0">
+                            <strong>Aviso!</strong> Não há enquete para ser votada.
+                        </div>
+
+                        <div class="painel-enquete" ng-show="enquete !== undefined">
+                            <h5 ng-bind="enquete.titulo"></h5>
+                            <div class="form-check" ng-repeat="opcao in enquete.opcoes track by $index">
+                                <input class="form-check-input" type="radio" name="" id="opcao{{opcao.id}}" ng-value="opcao.id" ng-model="enquete.opcaoSelecionada">
+                                <label class="form-check-label" for="opcao{{opcao.id}}" ng-bind="opcao.opcao">
+                                </label>
+                            </div>
+                            <div class="form-group row btn-votar">
+                                <div class="col-sm-12">
+                                    <button type="submit" class="btn btn-sm btn-primary" ng-click="votarEnquete()" ng-disabled="enquete.opcaoSelecionada === undefined || enquete.opcaoSelecionada === ''">
+                                        <i class="fa fa-check"></i> Votar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!--<div class="card-footer" ng-show="enquetes.length > 1">
+                        <button class="btn btn-sm btn-primary pull-rigth" ui-sref="app.boletos.listar" ng-click="proximaEnquete()">
+                            <i class="fa fa-arrow-circle-right"></i> Próxima
+                        </button>
+                    </div>-->
+                </div>
+            </div>
+        <!--/.row-->
+    </div>
+</div>

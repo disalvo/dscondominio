@@ -1,0 +1,90 @@
+image: edbizarro/gitlab-ci-pipeline-php:7.4
+
+before_script:
+  - echo "Running $CI_PROJECT_NAME..."
+
+stages:
+  - build
+  - build_sandbox
+  - deploy
+  - deploy_sandbox
+
+variables:
+  SERVER_PATH_SANDBOX: dscondominio-api-sandbox.disalvoit.com.br
+  SERVER_PATH: dscondominio-api.disalvoit.com.br
+  MEDIA_PATH_SANDBOX: ~/media/sandbox/
+  MEDIA_PATH: ~/media/production/
+
+build_sandbox:
+  stage: build_sandbox
+  script:
+    - cd images/php/app
+    - mv .env.testing.example .env
+    - rm .env.*
+    - rm -Rf public/arquivos
+    - sudo composer self-update --2
+    - composer install --prefer-dist --no-ansi --no-interaction --no-progress
+    - tar -zcf dist.tar.gz * .env .htaccess
+    - cp dist.tar.gz ../../../
+  artifacts:
+    paths:
+      - dist.tar.gz
+  only:
+    - develop
+
+deploy_sandbox:
+  stage: deploy_sandbox
+  before_script:
+    - 'which ssh-add || apt-get install ssh-add'
+    - 'which ssh-keyscan || apt-get install ssh-keyscan'
+    - sudo apt-get update && sudo apt-get install -y openssh-client rsync
+    - eval $(ssh-agent -s)
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSHPRIVATEKEY" | tr -d '\r' | ssh-add - > /dev/null
+    - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+    - ssh-keyscan $SSHSERVER >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - ls -lhat
+    - rsync -avz -e "ssh -p$SSHPORT" dist.tar.gz $SSHUSER@$SSHSERVER:~/$SERVER_PATH_SANDBOX
+    - ssh $SSHUSER@$SSHSERVER -p$SSHPORT "cd ~/$SERVER_PATH_SANDBOX && find . ! -name 'dist.tar.gz' -type f -exec rm -f {} + && find . -mindepth 1 -maxdepth 1 -type d -print0 | xargs -r0 rm -R && tar -zxf dist.tar.gz && rm dist.tar.gz && ln -s ~/media/sandbox/arquivos public/arquivos"
+  only:
+    - develop
+
+build:
+  stage: build
+  script:
+    - cd images/php/app
+    - mv .env.production.example .env
+    - rm -Rf public/arquivos
+    - sudo composer self-update --2
+    - composer install --prefer-dist --no-ansi --no-interaction --no-progress
+    - php artisan migrate --force --no-interaction
+    - tar -zcf dist.tar.gz * .env .htaccess
+    - cp dist.tar.gz ../../../
+  artifacts:
+    paths:
+      - dist.tar.gz
+  only:
+    - master
+
+deploy:
+  stage: deploy
+  before_script:
+    - 'which ssh-add || apt-get install ssh-add'
+    - 'which ssh-keyscan || apt-get install ssh-keyscan'
+    - sudo apt-get update && sudo apt-get install -y openssh-client rsync
+    - eval $(ssh-agent -s)
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSHPRIVATEKEY" | tr -d '\r' | ssh-add - > /dev/null
+    - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+    - ssh-keyscan $SSHSERVER >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - ls -lhat
+    - rsync -avz -e "ssh -p$SSHPORT" dist.tar.gz $SSHUSER@$SSHSERVER:~/$SERVER_PATH
+    - ssh $SSHUSER@$SSHSERVER -p$SSHPORT "cd ~/$SERVER_PATH && find . ! -name 'dist.tar.gz' -type f -exec rm -f {} + && find . -mindepth 1 -maxdepth 1 -type d -print0 | xargs -r0 rm -R && tar -zxf dist.tar.gz && rm dist.tar.gz && ln -s ~/media/production/arquivos/ public/arquivos"
+  only: 
+    - master

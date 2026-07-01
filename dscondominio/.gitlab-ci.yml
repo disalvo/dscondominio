@@ -1,0 +1,80 @@
+image: ubuntu:latest
+
+before_script:
+  - echo "Running $CI_PROJECT_NAME..."
+
+stages:
+  - build
+  - deploy_sandbox
+  - deploy
+
+variables:
+  SERVER_PATH_SANDBOX: dscondominio-sandbox.disalvoit.com.br
+  SERVER_PATH: dscondominio.disalvoit.com.br
+
+build:
+  stage: build
+  artifacts:
+    paths:
+      - dist/
+  before_script:
+    - mkdir -p /usr/local/nvm
+    - export NVM_DIR=/usr/local/nvm
+    - apt update && apt install -y bash curl build-essential
+    - curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.3/install.sh | bash
+    - chmod a+x $NVM_DIR/nvm.sh
+    - . $NVM_DIR/nvm.sh
+    - nvm install 10
+    - npm i -g yarn gulp
+  script:
+    - yarn install
+    - gulp build:dist
+  only:
+    - develop
+    - master
+
+deploy_sandbox:
+  stage: deploy_sandbox
+  before_script:
+    - apt-get update -y
+    - apt-get install -y rsync
+    - 'which ssh-agent || ( apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - echo "$SSHPRIVATEKEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo $SSHSERVER > ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+    - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+  script:
+    - ls -lhat
+    - cd dist
+    - tar -zcf ~/dist.tar.gz * .htaccess
+    - rsync -avz -e "ssh -p$SSHPORT" ~/dist.tar.gz $SSHUSER@$SSHSERVER:~/$SERVER_PATH_SANDBOX
+    - ssh $SSHUSER@$SSHSERVER -p$SSHPORT "cd ~/$SERVER_PATH_SANDBOX && find . ! -name 'dist.tar.gz' -type f -exec rm -f {} + && find . -mindepth 1 -maxdepth 1 -type d -print0 | xargs -r0 rm -R && tar -zxf dist.tar.gz && rm dist.tar.gz"
+  only: 
+    - develop
+
+deploy:
+  stage: deploy
+  before_script:
+    - apt-get update -y
+    - apt-get install -y rsync
+    - 'which ssh-agent || ( apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - echo "$SSHPRIVATEKEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo $SSHSERVER > ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+    - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+  script:
+    - ls -lhat
+    - cd dist
+    - tar -zcf ~/dist.tar.gz * .htaccess
+    - rsync -avz -e "ssh -p$SSHPORT" ~/dist.tar.gz $SSHUSER@$SSHSERVER:~/$SERVER_PATH
+    - ssh $SSHUSER@$SSHSERVER -p$SSHPORT "cd ~/$SERVER_PATH && find . ! -name 'dist.tar.gz' -type f -exec rm -f {} + && find . -mindepth 1 -maxdepth 1 -type d -print0 | xargs -r0 rm -R && tar -zxf dist.tar.gz && rm dist.tar.gz"
+    - rsync -avz -e "ssh -p$SSHPORT" ~/dist.tar.gz $SSHUSER@$SSHSERVER:~/web.santelimoveis.com.br
+    - ssh $SSHUSER@$SSHSERVER -p$SSHPORT "cd ~/web.santelimoveis.com.br && find . ! -name 'dist.tar.gz' -type f -exec rm -f {} + && find . -mindepth 1 -maxdepth 1 -type d -print0 | xargs -r0 rm -R && tar -zxf dist.tar.gz && rm dist.tar.gz"
+  only:
+    - master

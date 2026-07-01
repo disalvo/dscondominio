@@ -1,0 +1,113 @@
+<div class="modal fade">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" ng-bind="modalTitle"></h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="" name="formUsuario">
+                    <div class="form-group" ng-show="perfis.length > 0">
+                        <label for="perfil">Perfil:</label>
+                        <select
+                            id="perfil"
+                            ng-model="usuario.perfil"
+                            class="form-control"
+                            ng-options="p.id as p.nome for p in perfis"
+                            ng-required="true"
+                            ng-change="onSelectPerfil()"
+                        ></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="nome">Nome:</label>
+                        <input
+                            type="text"
+                            id="nome"
+                            class="form-control maiusculo"
+                            ng-model="usuario.nome"
+                            name="nome"
+                            ng-required="true"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input
+                            type="email"
+                            id="email"
+                            class="form-control"
+                            ng-model="usuario.email"
+                            name="email"
+                            ng-required="true"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="senha">Senha:</label>
+                        <input
+                            type="password"
+                            id="senha"
+                            class="form-control"
+                            ng-model="usuario.senha"
+                            name="senha"
+                            ng-required="(usuario.id === undefined)"
+                        />
+                        <p class="help-block" ng-show="usuario.id != undefined">Mantenha a senha em branco caso queira que permaneça a mesma. </p>
+                    </div>
+                    <div class="form-group">
+                        <label for="cpf_cnpj">CPF/CNPJ:</label>
+                        <input
+                            type="text"
+                            id="cpf_cnpj"
+                            class="form-control"
+                            ng-model="usuario.cpf_cnpj"
+                            name="cpf_cnpj"
+                            ng-required="true"
+                            ui-br-cpfcnpj-mask
+                        />
+                        <p ng-show="formUsuario.cpf_cnpj.$invalid" class="help-block text-danger">CPF ou CNPJ inválido.</p>
+                    </div>
+                    <div class="form-group" ng-show="usuario.perfil === 'M' || usuario.perfil === 'S'">
+                        <div class="row">
+                            <div class="col-xs-1 col-md-1 col-sm-1">
+                                <label for="bloco" style="margin-top: 5px;">Bloco:</label>
+                            </div>
+                            <div class="col-xs-2 col-md-2 col-sm-2">
+                                <input
+                                    type="text"
+                                    id="bloco"
+                                    class="form-control"
+                                    ng-model="usuario.bloco"
+                                    name="bloco"
+
+                                />
+                            </div>
+                            <div class="col-xs-1 col-md-1 col-sm-1">
+                                <label for="unidade" style="margin-top: 5px;">Unidade:</label>
+                            </div>
+                            <div class="col-xs-2 col-md-2 col-sm-2">
+                                <input
+                                    type="text"
+                                    id="unidade"
+                                    class="form-control"
+                                    ng-model="usuario.unidade"
+                                    name="unidade"
+                                    ng-required="usuario.perfil === 'M' || usuario.perfil === 'S'"
+                                />
+                            </div>
+                            <div class="col-xs-6 col-md-6 col-sm-6" ng-show="usuario.perfil === 'S'">
+                                <p  class="help-block">Caso o síndico seja morador, informe os dados da unidade. Caso seja síndico profissional, informar uma unidade que não exista.</p>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="fechar()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancelar
+                </button>
+                <button type="button" ng-click="salvar()" class="btn btn-success" ng-disabled="formUsuario.$invalid">
+                    <i class="fa fa-check"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
