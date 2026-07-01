@@ -53,9 +53,59 @@ make composer.install        # Install composer deps on backend
 ## Common Patterns
 
 - Controllers call `parent::__construct()` to populate `$this->usuario`, `$this->condominio`, etc.
+  - **Exception:** For public endpoints (no auth required), override `__construct()` with an empty body to avoid triggering the auth middleware and SQL views that don't exist in all environments.
 - API responses use `response()->json(['error' => false, 'result' => ...])`.
 - Models use a static `setFields()` method for mass assignment alternative.
 - Seeders go in `database/seeders/` and are registered in `DatabaseSeeder.php`.
+
+## Password Reset (Esqueci Minha Senha)
+
+### Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/password/forgot` | Solicitar link de redefinição de senha (recebe `email`) |
+| POST | `/api/v1/password/reset` | Redefinir senha com token (recebe `token` + `senha`) |
+
+### Controller: `PasswordResetController`
+
+- **No auth middleware** — endpoints públicos. Construtor vazio (`public function __construct() {}`) para não chamar `parent::__construct()`.
+- **Rate limit:** Máximo 1 solicitação a cada 30 minutos por email (verifica `password_reset_requested_at`). Retorna 429 se excedido.
+- **Segurança:** Mensagem genérica idêntica para email existente e inexistente: "Se o e-mail existir na base, você receberá um link para criar uma nova senha."
+- **Token:** Gerado com `Str::random(64)`, expira em 1 hora (`password_reset_expires_at`).
+- **Login bloqueado:** `login_blocked = true` após solicitar reset. Verificado no `UsuariosController::login()`.
+- **Senha forte:** 8+ chars, pelo menos 1 maiúscula, 1 minúscula, 1 número, 1 caractere especial (@$!%*?&#).
+- **Emails:** Enviados via `Mail::send()` com blade views em `resources/views/emails/`.
+
+### Migrations
+
+Migration `2026_06_29_000001_add_password_reset_fields_to_usuarios_table.php` adiciona à tabela `usuarios`:
+- `password_reset_token` (string 100, nullable)
+- `password_reset_expires_at` (datetime, nullable)
+- `password_reset_requested_at` (datetime, nullable)
+- `login_blocked` (boolean, default false)
+
+### Login Blocking
+
+No `UsuariosController::login()`, após validar email + senha, verifica:
+
+```php
+if ($user->login_blocked) {
+    throw new \Exception('Sua conta está temporariamente bloqueada. Crie uma nova senha através do link "Esqueci minha senha".');
+}
+```
+
+### Email Templates
+
+- `resources/views/emails/reset_senha.blade.php` — Link para redefinição de senha
+- `resources/views/emails/senha_alterada.blade.php` — Confirmação de nova senha
+
+### Testes (PHPUnit)
+
+- Testes em `tests/Feature/PasswordResetTest.php`
+- Usam `RefreshDatabase` trait com banco SQLite (configurado no `.env.example`)
+- **Não** testam envio real de email (Mail facade com `Mail::send()` e views não é capturado por `MailFake` — usa Mailable objects se precisar de asserções de envio)
+- Testam: fluxo feliz, rate limit, token expirado, token inválido, senha fraca, bloqueio/desbloqueio de login
 
 ## Testing (Vitest)
 

@@ -99,6 +99,10 @@ class UsuariosController extends Controller
                 throw new \Exception('Dados inválidos.');
             }
 
+            if ($user->login_blocked) {
+                throw new \Exception('Sua conta está temporariamente bloqueada. Crie uma nova senha através do link "Esqueci minha senha".');
+            }
+
             $dataValidade = new \DateTime;
 
             $apiToken = Str::random(60);
