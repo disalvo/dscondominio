@@ -33,6 +33,8 @@ class Usuario extends BaseModel implements Authenticatable
         'api_token_validade',
         'condominio_id',
         'perfil',
+        'bloco',
+        'unidade',
         'atualizacao_cadastral',
         'email_boletos',
         'email_reservas',
