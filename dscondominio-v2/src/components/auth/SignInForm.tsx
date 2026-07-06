@@ -140,11 +140,22 @@ export default function SignInForm() {
                     </span>
                   </div>
                   <Link
-                    to="/forgot-password"
-                    className="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                  to="/forgot-password"
+                  className="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
                   >
-                    Esqueceu a senha?
+                  Esqueceu a senha?
                   </Link>
+                  </div>
+                  <div className="mt-4">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Novo por aqui?{" "}
+                    <Link
+                      to="/register-condominio"
+                      className="text-brand-500 hover:text-brand-600 dark:text-brand-400 font-medium"
+                    >
+                      Crie seu condomínio
+                    </Link>
+                  </p>
                 </div>
                 <div>
                   <Button className="w-full" size="sm" disabled={isLoading}>
