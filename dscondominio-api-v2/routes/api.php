@@ -22,6 +22,7 @@ use App\Http\Controllers\CategoriasController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ClassificadosController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\Auth\RegisterController;
 
 Route::get('/', function () {
     return ['message' => 'OK'];
@@ -38,6 +39,10 @@ Route::prefix('v1')->group(function () {
 
     Route::post('password/forgot', [PasswordResetController::class, 'forgot']);
     Route::post('password/reset', [PasswordResetController::class, 'reset']);
+
+    Route::post('auth/register-condominio', [RegisterController::class, 'registerCondominio']);
+    Route::get('auth/invite-info/{token}', [RegisterController::class, 'inviteInfo']);
+    Route::post('auth/register-morador', [RegisterController::class, 'registerMorador']);
 
     Route::get('boletos', [BoletosController::class, 'index']);
     Route::get('boletos/admListagem', [BoletosController::class, 'admListagem']);
