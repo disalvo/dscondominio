@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router"
+import { useForm, Controller } from "react-hook-form"
 import { ChevronLeftIcon } from "../../icons"
 import PageMeta from "../../components/common/PageMeta"
 import AuthLayout from "./AuthPageLayout"
@@ -10,94 +11,110 @@ import useCep from "../../hooks/useCep"
 import useRegister from "../../hooks/useRegister"
 import toast from "react-hot-toast"
 
+interface FormValues {
+  nomeSindico: string
+  emailSindico: string
+  senhaSindico: string
+  confirmarSenha: string
+  cep: string
+  nomeCondominio: string
+  numero: string
+  bloco: string
+}
+
 export default function RegisterCondominio() {
   const navigate = useNavigate()
   const { address, loading: cepLoading, error: cepError, fetchCep, clear: clearCep } = useCep()
   const { loading: registerLoading, error: registerError, registerCondominio, clearError } = useRegister()
 
-  // Form state - Síndico
-  const [nomeSindico, setNomeSindico] = useState("")
-  const [emailSindico, setEmailSindico] = useState("")
-  const [senhaSindico, setSenhaSindico] = useState("")
-  const [confirmarSenha, setConfirmarSenha] = useState("")
+  const {
+    control,
+    handleSubmit,
+    watch,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<FormValues>({
+    defaultValues: {
+      nomeSindico: "",
+      emailSindico: "",
+      senhaSindico: "",
+      confirmarSenha: "",
+      cep: "",
+      nomeCondominio: "",
+      numero: "",
+      bloco: "",
+    },
+  })
 
-  // Form state - Condomínio
-  const [cep, setCep] = useState("")
-  const [nomeCondominio, setNomeCondominio] = useState("")
-  const [numero, setNumero] = useState("")
-  const [bloco, setBloco] = useState("")
-
-  // Validação de senha forte
   const [passwordErrors, setPasswordErrors] = useState<string[]>([])
 
-  // Preencher endereço automaticamente quando CEP for buscado
+  // Watch senha for live strength validation
+  const senhaSindico = watch("senhaSindico")
+  const confirmarSenha = watch("confirmarSenha")
+  const cep = watch("cep")
+
   useEffect(() => {
-    if (address) {
-      // O endereço é preenchido automaticamente, mas não precisamos fazer nada aqui
-      // pois os campos de endereço não são editáveis (apenas CEP, número e bloco)
-    }
-  }, [address])
+    setPasswordErrors(validatePassword(senhaSindico || ""))
+  }, [senhaSindico])
 
-  const validatePassword = (password: string): string[] => {
-    const errors: string[] = []
-    
-    if (password.length < 8) errors.push("Mínimo 8 caracteres")
-    if (!/[A-Z]/.test(password)) errors.push("Pelo menos 1 letra maiúscula")
-    if (!/[a-z]/.test(password)) errors.push("Pelo menos 1 letra minúscula")
-    if (!/[0-9]/.test(password)) errors.push("Pelo menos 1 número")
-    if (!/[@$!%*?&#]/.test(password)) errors.push("Pelo menos 1 caractere especial (@$!%*?&#)")
-    
-    return errors
-  }
-
-  const handleCepChange = async (value: string) => {
-    const cleanValue = value.replace(/\D/g, "")
-    setCep(cleanValue)
-    
-    if (cleanValue.length === 8) {
-      await fetchCep(cleanValue)
-    } else {
+  // Auto-fetch CEP when 8 digits typed
+  useEffect(() => {
+    const cleanCep = (cep || "").replace(/\D/g, "")
+    if (cleanCep.length === 8) {
+      fetchCep(cleanCep)
+    } else if (cleanCep.length === 0) {
       clearCep()
     }
+  }, [cep])
+
+  const validatePassword = (password: string): string[] => {
+    const errs: string[] = []
+    if (!password) return errs
+    if (password.length < 8) errs.push("Mínimo 8 caracteres")
+    if (!/[A-Z]/.test(password)) errs.push("Pelo menos 1 letra maiúscula")
+    if (!/[a-z]/.test(password)) errs.push("Pelo menos 1 letra minúscula")
+    if (!/[0-9]/.test(password)) errs.push("Pelo menos 1 número")
+    if (!/[@$!%*?&#]/.test(password)) errs.push("Pelo menos 1 caractere especial (@$!%*?&#)")
+    return errs
   }
 
-  const handleSenhaChange = (value: string) => {
-    setSenhaSindico(value)
-    setPasswordErrors(validatePassword(value))
+  const formatCep = (value: string) => {
+    const clean = value.replace(/\D/g, "")
+    if (clean.length <= 5) return clean
+    return clean.replace(/(\d{5})(\d{1,3})/, "$1-$2")
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const onSubmit = async (data: FormValues) => {
     clearError()
-
-    // Validações
-    if (senhaSindico !== confirmarSenha) {
-      toast.error("As senhas não coincidem")
-      return
-    }
 
     if (passwordErrors.length > 0) {
       toast.error("A senha não atende aos requisitos de segurança")
       return
     }
 
-    if (!address && cep.length === 8) {
+    const cleanCep = data.cep.replace(/\D/g, "")
+    if (!address && cleanCep.length === 8) {
       toast.error("CEP não encontrado. Verifique o número.")
       return
     }
 
+    if (data.senhaSindico !== data.confirmarSenha) {
+      setError("confirmarSenha", { message: "As senhas não coincidem" })
+      return
+    }
+
     const result = await registerCondominio({
-      nome_sindico: nomeSindico.trim(),
-      email_sindico: emailSindico.trim(),
-      senha_sindico: senhaSindico,
-      cep: cep,
-      nome_condominio: nomeCondominio.trim(),
-      numero: numero.trim(),
-      bloco: bloco.trim() || undefined,
+      nome_sindico: data.nomeSindico.trim(),
+      email_sindico: data.emailSindico.trim(),
+      senha_sindico: data.senhaSindico,
+      cep: cleanCep,
+      nome_condominio: data.nomeCondominio.trim(),
+      numero: data.numero.trim(),
+      bloco: data.bloco.trim() || undefined,
     })
 
     if (result) {
-      // Navegar para tela de sucesso com o invite_link
       navigate("/register-success", {
         state: {
           inviteLink: result.result?.invite_link || "",
@@ -106,22 +123,6 @@ export default function RegisterCondominio() {
         },
       })
     }
-  }
-
-  const isFormValid = 
-    nomeSindico &&
-    emailSindico &&
-    senhaSindico &&
-    confirmarSenha &&
-    cep.length === 8 &&
-    nomeCondominio &&
-    numero &&
-    address !== null &&
-    passwordErrors.length === 0 &&
-    senhaSindico === confirmarSenha
-
-  const formatCep = (value: string) => {
-    return value.replace(/(\d{5})(\d{3})/, "$1-$2")
   }
 
   return (
@@ -141,7 +142,7 @@ export default function RegisterCondominio() {
               Voltar para login
             </Link>
           </div>
-          
+
           <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
             <div className="mb-8">
               <h1 className="mb-2 font-bold text-gray-800 text-title-md dark:text-white/90">
@@ -158,50 +159,83 @@ export default function RegisterCondominio() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               {/* Seção: Dados do Síndico */}
               <div className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg">
                 <h2 className="mb-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
                   Dados do Administrador (Síndico)
                 </h2>
-                
+
                 <div className="space-y-4">
                   <div>
                     <Label>
                       Nome Completo <span className="text-error-500">*</span>
                     </Label>
-                    <Input
-                      type="text"
-                      placeholder="João Silva"
-                      value={nomeSindico}
-                      onChange={(e) => setNomeSindico(e.target.value)}
-                      required
+                    <Controller
+                      name="nomeSindico"
+                      control={control}
+                      rules={{ required: "Nome é obrigatório" }}
+                      render={({ field }) => (
+                        <Input
+                          type="text"
+                          placeholder="João Silva"
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                        />
+                      )}
                     />
+                    {errors.nomeSindico && (
+                      <p className="mt-1 text-xs text-red-500">{errors.nomeSindico.message}</p>
+                    )}
                   </div>
 
                   <div>
                     <Label>
                       Email <span className="text-error-500">*</span>
                     </Label>
-                    <Input
-                      type="email"
-                      placeholder="joao@condominio.com.br"
-                      value={emailSindico}
-                      onChange={(e) => setEmailSindico(e.target.value)}
-                      required
+                    <Controller
+                      name="emailSindico"
+                      control={control}
+                      rules={{
+                        required: "Email é obrigatório",
+                        pattern: {
+                          value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                          message: "Email inválido",
+                        },
+                      }}
+                      render={({ field }) => (
+                        <Input
+                          type="email"
+                          placeholder="joao@condominio.com.br"
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                        />
+                      )}
                     />
+                    {errors.emailSindico && (
+                      <p className="mt-1 text-xs text-red-500">{errors.emailSindico.message}</p>
+                    )}
                   </div>
 
                   <div>
                     <Label>
                       Senha <span className="text-error-500">*</span>
                     </Label>
-                    <Input
-                      type="password"
-                      placeholder="Sua senha secreta"
-                      value={senhaSindico}
-                      onChange={(e) => handleSenhaChange(e.target.value)}
-                      required
+                    <Controller
+                      name="senhaSindico"
+                      control={control}
+                      rules={{ required: "Senha é obrigatória" }}
+                      render={({ field }) => (
+                        <Input
+                          type="password"
+                          placeholder="Sua senha secreta"
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                        />
+                      )}
                     />
                     {passwordErrors.length > 0 && (
                       <ul className="mt-1 text-xs text-amber-600 dark:text-amber-400 list-disc list-inside">
@@ -216,13 +250,23 @@ export default function RegisterCondominio() {
                     <Label>
                       Confirmar Senha <span className="text-error-500">*</span>
                     </Label>
-                    <Input
-                      type="password"
-                      placeholder="Confirme sua senha"
-                      value={confirmarSenha}
-                      onChange={(e) => setConfirmarSenha(e.target.value)}
-                      required
+                    <Controller
+                      name="confirmarSenha"
+                      control={control}
+                      rules={{ required: "Confirmação de senha é obrigatória" }}
+                      render={({ field }) => (
+                        <Input
+                          type="password"
+                          placeholder="Confirme sua senha"
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                        />
+                      )}
                     />
+                    {errors.confirmarSenha && (
+                      <p className="mt-1 text-xs text-red-500">{errors.confirmarSenha.message}</p>
+                    )}
                     {confirmarSenha && senhaSindico !== confirmarSenha && (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                         As senhas não coincidem
@@ -237,19 +281,32 @@ export default function RegisterCondominio() {
                 <h2 className="mb-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
                   Dados do Condomínio
                 </h2>
-                
+
                 <div className="space-y-4">
                   <div>
                     <Label>
                       CEP <span className="text-error-500">*</span>
                     </Label>
-                    <Input
-                      type="text"
-                      placeholder="00000-000"
-                      value={formatCep(cep)}
-                      onChange={(e) => handleCepChange(e.target.value.replace(/\D/g, ""))}
-                      maxLength={9}
-                      required
+                    <Controller
+                      name="cep"
+                      control={control}
+                      rules={{
+                        required: "CEP é obrigatório",
+                        pattern: {
+                          value: /^\d{5}-?\d{3}$/,
+                          message: "CEP deve ter 8 dígitos",
+                        },
+                      }}
+                      render={({ field }) => (
+                        <Input
+                          type="text"
+                          placeholder="00000-000"
+                          value={formatCep(field.value)}
+                          onChange={(e) => field.onChange(e.target.value.replace(/\D/g, ""))}
+                          onBlur={field.onBlur}
+                          maxLength={9}
+                        />
+                      )}
                     />
                     {cepLoading && <p className="mt-1 text-xs text-blue-600">Buscando endereço...</p>}
                     {cepError && <p className="mt-1 text-xs text-red-600">{cepError}</p>}
@@ -259,41 +316,71 @@ export default function RegisterCondominio() {
                         <p>{address.city} - {address.state}</p>
                       </div>
                     )}
+                    {errors.cep && (
+                      <p className="mt-1 text-xs text-red-500">{errors.cep.message}</p>
+                    )}
                   </div>
 
                   <div>
                     <Label>
                       Nome do Condomínio <span className="text-error-500">*</span>
                     </Label>
-                    <Input
-                      type="text"
-                      placeholder="Edifício Solar das Flores"
-                      value={nomeCondominio}
-                      onChange={(e) => setNomeCondominio(e.target.value)}
-                      required
+                    <Controller
+                      name="nomeCondominio"
+                      control={control}
+                      rules={{ required: "Nome do condomínio é obrigatório" }}
+                      render={({ field }) => (
+                        <Input
+                          type="text"
+                          placeholder="Edifício Solar das Flores"
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                        />
+                      )}
                     />
+                    {errors.nomeCondominio && (
+                      <p className="mt-1 text-xs text-red-500">{errors.nomeCondominio.message}</p>
+                    )}
                   </div>
 
                   <div>
                     <Label>
                       Número <span className="text-error-500">*</span>
                     </Label>
-                    <Input
-                      type="text"
-                      placeholder="123"
-                      value={numero}
-                      onChange={(e) => setNumero(e.target.value)}
-                      required
+                    <Controller
+                      name="numero"
+                      control={control}
+                      rules={{ required: "Número é obrigatório" }}
+                      render={({ field }) => (
+                        <Input
+                          type="text"
+                          placeholder="123"
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                        />
+                      )}
                     />
+                    {errors.numero && (
+                      <p className="mt-1 text-xs text-red-500">{errors.numero.message}</p>
+                    )}
                   </div>
 
                   <div>
                     <Label>Bloco / Complemento</Label>
-                    <Input
-                      type="text"
-                      placeholder="Bloco A (opcional)"
-                      value={bloco}
-                      onChange={(e) => setBloco(e.target.value)}
+                    <Controller
+                      name="bloco"
+                      control={control}
+                      render={({ field }) => (
+                        <Input
+                          type="text"
+                          placeholder="Bloco A (opcional)"
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                        />
+                      )}
                     />
                   </div>
                 </div>
@@ -303,7 +390,8 @@ export default function RegisterCondominio() {
                 <Button
                   className="w-full"
                   size="sm"
-                  disabled={registerLoading || !isFormValid}
+                  type="submit"
+                  disabled={registerLoading}
                 >
                   {registerLoading ? "Criando..." : "Criar Condomínio e Gerar Link de Convite"}
                 </Button>
