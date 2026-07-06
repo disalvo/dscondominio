@@ -5,6 +5,9 @@ import SignIn from "./pages/AuthPages/SignIn";
 import SignUp from "./pages/AuthPages/SignUp";
 import ForgotPassword from "./pages/AuthPages/ForgotPassword";
 import ResetPassword from "./pages/AuthPages/ResetPassword";
+import RegisterCondominio from "./pages/AuthPages/RegisterCondominio";
+import RegisterSuccess from "./pages/AuthPages/RegisterSuccess";
+import RegisterMorador from "./pages/AuthPages/RegisterMorador";
 import NotFound from "./pages/OtherPage/NotFound";
 
 import UserProfiles from "./pages/UserProfiles";
@@ -84,10 +87,13 @@ export default function App() {
           </Route>
 
           {/* Auth Layout */}
-                  <Route path="/signin" element={<SignIn />} />
-                  <Route path="/signup" element={<SignUp />} />
-                  <Route path="/forgot-password" element={<ForgotPassword />} />
-                  <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/signin" element={<SignIn />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/register-condominio" element={<RegisterCondominio />} />
+          <Route path="/register-success" element={<RegisterSuccess />} />
+          <Route path="/register-morador/:token" element={<RegisterMorador />} />
 
           {/* Fallback Route */}
           <Route path="*" element={<NotFound />} />

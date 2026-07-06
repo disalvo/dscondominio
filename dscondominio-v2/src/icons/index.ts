@@ -51,6 +51,7 @@ import { ReactComponent as DocsIcon } from "./docs.svg?react";
 import { ReactComponent as MailIcon } from "./mail-line.svg?react";
 import { ReactComponent as HorizontaLDots } from "./horizontal-dots.svg?react";
 import { ReactComponent as ChatIcon } from "./chat.svg?react";
+import { ReactComponent as WhatsappIcon } from "./whatsapp.svg?react";
 import { ReactComponent as MoreDotIcon } from "./moredot.svg?react";
 import { ReactComponent as AlertHexaIcon } from "./alert-hexa.svg?react";
 import { ReactComponent as ErrorHexaIcon } from "./info-hexa.svg?react";
@@ -109,6 +110,7 @@ export {
   MailIcon,
   HorizontaLDots,
   ChevronUpIcon,
+  WhatsappIcon,
   ChatIcon,
   AngleLeftIcon,
   AngleRightIcon,
