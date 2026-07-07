@@ -1,0 +1,29 @@
+<div class="modal fade">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" ng-bind="modalTitle"></h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="card" ng-show="email.anexo !== '' || email.anexo !== null">
+                    <div class="card-header">Anexos</div>
+                    <div class="card-body" ng-bind="email.anexo"></div>
+                </div>
+                <div class="card" ng-show="email.html !== ''">
+                    <div class="card-header">Email</div>
+                    <div class="card-body" ng-bind-html="email.html" style="max-height: 400px; overflow-y: auto;"></div>
+                </div>
+                <div class="card" ng-show="email.observacao !== ''">
+                    <div class="card-header">Observações</div>
+                    <div class="card-body" ng-bind-html="email.observacao" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="fechar()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

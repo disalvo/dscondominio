@@ -1,0 +1,22 @@
+<div class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Confirmar reserva</h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza que deseja confirmar esta reserva?</p>
+                <p>O solicitante será notificado por email.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="close()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancelar
+                </button>
+                <button type="button" ng-click="ok()" class="btn btn-success" data-dismiss="modal">
+                    <i class="fa fa-check"></i> Sim, confirmar!
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

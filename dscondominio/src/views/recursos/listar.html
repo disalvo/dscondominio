@@ -1,0 +1,23 @@
+<div class="animated fadeIn">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <strong>Áreas comuns</strong>
+        </div>
+        <div class="card-body">
+            <form action="">
+                <div class="form-group" ng-show="condominios.length > 0">
+                  <label for="condominios">Condomínio:</label>
+                  <select id="condominios" ng-model="recurso.condominioId" class="form-control"
+                          ng-options="c.id as c.nome for c in condominios" ng-change="onSelectCondominio()"></select>
+                </div>
+            </form>
+
+
+	        <kendo-grid id="grid" k-options="optGrid" k-rebind="optGrid"></kendo-grid>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

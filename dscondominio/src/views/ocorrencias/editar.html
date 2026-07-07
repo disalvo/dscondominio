@@ -1,0 +1,143 @@
+<div class="animated fadeIn">
+    <div class="row" ng-if="ocorrencia.titulo !== undefined">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <strong ng-bind="ocorrencia.titulo"></strong>
+
+                    <span class="badge badge-primary" ng-if="ocorrencia.publica === 1">PÚBLICA</span>
+                    <span class="badge badge-info pull-right">{{ocorrencia.statusStr}}</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <tbody>
+                            <tr>
+                                <td style="width: 140px;">Código:</td>
+                                <td>
+                                    <span class="badge badge-secondary">{{ocorrencia.codigo}}</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Data:</td>
+                                <td>
+                                    <i class="fa fa-calendar"></i>
+                                    <span ng-bind="ocorrencia.data"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <span ng-if="ocorrencia.tipo === 'correspondencia'">Unidade:</span>
+                                    <span ng-if="ocorrencia.tipo !== 'correspondencia'">Registrado por:</span>
+                                </td>
+                                <td>
+                                    <i class="fa fa-user"></i>
+                                    <span ng-bind="ocorrencia.usuario.nome"></span>
+                                    (<span ng-if="ocorrencia.usuario.unidade !== null">
+                                        {{ocorrencia.usuario.unidade}}-</span>
+                                    <span ng-bind="ocorrencia.usuario.unidade"></span>)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Descrição:</td>
+                                <td>{{ocorrencia.descricao}}</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer" ng-if="ocorrencia.status !== 'resolvida'">
+                    <button
+                        class="btn btn-sm btn-primary pull-right ml-2"
+                        ng-click="alterarStatusResolvida()"
+                        ng-if="ocorrencia.canChangeToResolvida === true"
+                    >
+                        Marcar como resolvida
+                    </button>
+                    <button
+                            class="btn btn-sm btn-primary pull-right"
+                            ng-click="alterarStatus()"
+                            ng-if="isAdmin"
+                    >
+                        Alterar status
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    Atualizações
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info" ng-if="atualizacoes.length === 0">
+                        Não há atualizações para esta ocorrência.
+                    </div>
+
+                    <!-- Timeline -->
+                    <ul class="timeline" ng-if="atualizacoes.length > 0">
+                        <li class="timeline-item bg-gray rounded ml-3 p-4 shadow"
+                            ng-repeat="a in atualizacoes track by $index">
+                            <div class="timeline-arrow"></div>
+                            <h2 class="h5 mb-0"></h2>
+                            <span class="small text-gray">
+                                <i class="fa fa-user mr-1"></i> Atualizado por {{a.usuario.nome}} |
+                                <i class="fa fa-clock-o mr-1"></i>em {{a.created_at}}
+                            </span>
+                            <p class="text-small mt-2 font-weight-light">{{a.descricao}}</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card" ng-if="ocorrencia.status !== 'resolvida'">
+                <div class="card-header">
+                    Incluir atualização
+                </div>
+                <div class="card-body">
+                    <form action="">
+                        <div class="form-group">
+                            <textarea id="descricao" ng-model="atualizacao.descricao" class="form-control maiusculo"
+                                      ng-required="true" rows="5"></textarea>
+                            <div class="help-block">A atualização deve conter ao menos 10 caracteres.</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <button type="button" ng-click="enviarAtualizacao()" class="btn btn-success" data-dismiss="modal"
+                            ng-disabled="!habilitarBotaoAdicionarAtualizacao()">
+                        <i class="fa fa-check"></i> Enviar
+                    </button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    Anexos
+                </div>
+                <div class="card-body">
+                    <div class="row" ng-if="anexos.length > 0">
+                        <div class="col-lg-12">
+                            <img
+                                src="{{urlArquivos + a}}"
+                                alt=""
+                                class="img-thumbnail ocorrencias-anexos mr-2"
+                                ng-repeat="a in anexos track by $index"
+                                ng-click="expandirImagem(urlArquivos + a)"
+                            >
+                        </div>
+                    </div>
+                    <div class="row mt-2" ng-if="anexos.length < 3" ng-hide="ocorrencia.status === 'resolvida'">
+                        <div class="col-lg-12">
+                            <input
+                                id="files"
+                                name="files"
+                                type="file"
+                                style="width: 100%"
+                                kendo-upload
+                                k-options="uploadOptions"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

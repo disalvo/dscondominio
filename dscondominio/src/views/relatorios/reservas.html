@@ -1,0 +1,30 @@
+<div class="animated fadeIn">
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <strong ng-bind="tituloCard"></strong>
+        </div>
+        <div class="card-body">
+          <form action="">
+            <div class="form-group">
+              <label for="calendario">Informe o mês que deseja obter o relatório:</label>
+              <input id="calendario" kendo-date-picker k-options="calendarioOpt" k-ng-model="data" class="form-control" />
+            </div>
+
+            <div class="form-group" ng-show="condominios.length > 0">
+              <label for="condominios">Condomínio:</label>
+              <select id="condominios" ng-model="condominioId" class="form-control"
+                      ng-options="c.id as c.nome for c in condominios"></select>
+            </div>
+          </form>
+        </div>
+        <div class="card-footer">
+          <button type="button" class="btn btn-success" ng-click="gerar()" ng-disabled="data === undefined || condominioId === null">
+            <i class="fa fa-file-excel-o"></i> Gerar relatório
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

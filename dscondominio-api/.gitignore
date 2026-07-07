@@ -1,0 +1,6 @@
+/images/php/app/vendor
+.idea
+Homestead.json
+Homestead.yaml
+/images/php/app/.env
+/images/php/app/public/arquivos

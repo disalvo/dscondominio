@@ -1,0 +1,78 @@
+<div class="modal fade">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Cadastrar Ocorrência</h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">
+                    &times;
+                </button>
+            </div>
+            <div class="modal-body">
+                <form action="">
+                    <div class="form-group" ng-if="exibeDropdownTipoOcorrencia">
+                        <label for="ocorrenciaTipo">Tipo</label>
+                        <select id="ocorrenciaTipo"
+                                ng-model="ocorrencia.tipo"
+                                class="form-control"
+                                ng-options="c.id as c.label for c in ocorrenciasTipo"
+                                ng-change="onChangeOcorrenciaTipo()"
+                        ></select>
+                    </div>
+                    <div class="form-group" ng-if="ocorrencia.tipo !== '' && ocorrencia.tipo === 'correspondencia'">
+                        <label for="unidade">Unidade</label>
+                        <select id="unidade" ng-model="ocorrencia.unidade" class="form-control"
+                                ng-options="c.id as c.unidade for c in unidades"></select>
+                    </div>
+                    <div class="form-group" ng-if="ocorrencia.tipo === 'ocorrencia'">
+                        <label for="nome">Título: </label>
+                        <input id="nome" type="text" class="form-control" ng-model="ocorrencia.titulo"
+                               ng-required="true"/>
+                    </div>
+
+                    <div class="form-row" ng-if="ocorrencia.tipo !== ''">
+                        <div class="form-group col-md-3">
+                            <label for="data">Data:</label>
+                            <input
+                                    kendo-date-picker
+                                    id="data"
+                                    ng-model="ocorrencia.data"
+                                    k-options="dataOpt"
+                                    class="form-control"
+                                    ng-required="true"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="form-group" ng-if="ocorrencia.tipo !== ''">
+                        <label for="descricao">Descrição:</label>
+                        <textarea id="descricao" ng-model="ocorrencia.descricao" class="form-control" ng-required="true" rows="10"></textarea>
+                        <div class="help-block">A descrição deve conter ao menos 10 caracteres.</div>
+                    </div>
+                    <div class="form-group" ng-if="ocorrencia.tipo === 'ocorrencia'">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="tornarPublica" ng-model="ocorrencia.publica">
+                            <label class="form-check-label" for="tornarPublica">
+                                Definir como pública
+                                <i class="fa fa-question" data-toggle="tooltip" data-placement="top" title="Ao definir esta ocorrência como pública, ela ficará visível para todos os moradores e
+                                não somente para o síndico/administrador."></i>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group" ng-if="ocorrencia.tipo === 'ocorrencia'">
+                        <div class="alert alert-info">
+                            <i class="fa fa-info-circle"></i> Após a inclusão da ocorrência, será possível o envio de fotos.
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="fechar()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancelar
+                </button>
+                <button type="button" ng-click="ok()" class="btn btn-success">
+                    <i class="fa fa-check"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

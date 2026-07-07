@@ -1,0 +1,88 @@
+<div class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content" ng-show="!isLoading">
+            <div class="modal-header">
+                <h4 class="modal-title">Detalhes da reserva</h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <tbody>
+                        <tr>
+                            <td>Área comum: </td>
+                            <td>{{reserva.recurso}}</td>
+                        </tr>
+                        <tr>
+                            <td>Data: </td>
+                            <td>{{reserva.data}}</td>
+                        </tr>
+                        <tr>
+                            <td>Solicitado em: </td>
+                            <td>{{reserva.solicitado_em}}</td>
+                        </tr>
+                        <tr>
+                            <td>Solicitante: </td>
+                            <td>{{reserva.solicitante}}
+                                <span ng-show="reserva.bloco !== '' || reserva.bloco !== 0">/ BL: {{reserva.bloco}}</span>
+                                <span>/ UNID. {{reserva.unidade}}</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Status: </td>
+                            <td>{{reserva.statusStr}}</td>
+                        </tr>
+                        <tr>
+                            <td>Data confirmação: </td>
+                            <td>{{reserva.data_confirmacao}}</td>
+                        </tr>
+                        <tr>
+                            <td>Responsável confirmação: </td>
+                            <td>{{reserva.responsavel_confirmacao}}</td>
+                        </tr>
+                        <tr>
+                            <td>Data cancelamento: </td>
+                            <td>{{reserva.data_cancelamento}}</td>
+                        </tr>
+                        <tr>
+                            <td>Responsável cancelamento: </td>
+                            <td>{{reserva.responsavel_cancelamento}}</td>
+                        </tr>
+                        <tr>
+                            <td>Motivo cancelamento: </td>
+                            <td>{{reserva.obs_cancelamento}}</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <tbody>
+                        <tr>
+                            <td><label for="mensagem">Enviar mensagem:</label></td>
+                            <td>
+                                <textarea
+                                    id="mensagem"
+                                    class="form-control"
+                                    ng-model="mensagem"
+                                    name="mensagem"
+                                    cols="40"
+                                    rows="8"
+                                ></textarea>
+                                <button class="btn btn-sm btn-primary mt-1" ng-click="enviarMensagem()">
+                                    <i class="fa fa-check"></i> Enviar mensagem
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="close()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

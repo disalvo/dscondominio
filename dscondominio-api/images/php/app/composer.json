@@ -1,0 +1,65 @@
+{
+    "name": "laravel/lumen",
+    "description": "The Laravel Lumen Framework.",
+    "keywords": [
+        "framework",
+        "laravel",
+        "lumen"
+    ],
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": "^7.3|^8.0",
+        "ext-curl": "*",
+        "ext-fileinfo": "*",
+        "ext-json": "*",
+        "ext-zip": "*",
+        "barryvdh/laravel-dompdf": "^0.8.3",
+        "cbschuld/browser.php": "^1.9",
+        "disalvo/pdf-lumen-bundle": "dev-master",
+        "dusterio/lumen-passport": "^0.2.15",
+        "elasticemail/elasticemail-php": "^4.0",
+        "guzzlehttp/guzzle": "^7.0",
+        "illuminate/mail": "^8.0",
+        "illuminate/redis": "^8.37",
+        "ilovepdf/ilovepdf-php": "^1.1",
+        "laravel/lumen-framework": "^8.0",
+        "laravelista/lumen-vendor-publish": "^8.0",
+        "maatwebsite/excel": "^3.1",
+        "palanik/lumen-cors": "dev-master",
+        "phpmailer/phpmailer": "^6.6",
+        "phpoffice/phpspreadsheet": "^1.2",
+        "predis/predis": "^1.1"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.9.1",
+        "mockery/mockery": "^1.3.1",
+        "phpunit/phpunit": "^9.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        },
+        "files": [
+            "app/helper.php"
+        ]
+    },
+    "autoload-dev": {
+        "classmap": [
+            "tests/",
+            "database/"
+        ]
+    },
+    "scripts": {
+        "post-root-package-install": [
+            "php -r \"copy('.env.example', '.env');\""
+        ]
+    },
+    "config": {
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "optimize-autoloader": true
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

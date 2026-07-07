@@ -1,0 +1,295 @@
+<div class="animated fadeIn">
+    <div class="row">
+        <div class="col-lg-12 col-sm-12 col-xs-12">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Atualização cadastral</strong>
+                </div>
+                <div class="card-body">
+                    <form action="" novalidate>
+                        <div class="form-row">
+                            <div class="form-group col-lg-3 col-md-3 col-sm-12 col-xs-12">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipo" ng-model="form.tipo" id="inlineRadio1" value="Proprietário">
+                                    <label class="form-check-label" for="inlineRadio1">Proprietário</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipo" ng-model="form.tipo" id="inlineRadio2" value="Inquilino">
+                                    <label class="form-check-label" for="inlineRadio2">Inquilino</label>
+                                </div>
+                            </div>
+                            <div class="form-group col-lg-2 col-md-2 col-sm-12 col-xs-12">
+                                <label for="desde">Desde <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="desde" ng-model="form.desde" ng-required="true" />
+                            </div>
+                        </div>
+                        <div class="form-row mt-2">
+                            <div class="form-group col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                <div class="form-group p-0 col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                    <label>Período que mais a família está no condomínio</label>
+                                </div>
+
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="periodo_manha" ng-model="form.periodo_manha" value="1">
+                                    <label class="form-check-label" for="periodo_manha">Manhã</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="periodo_tarde" ng-model="form.periodo_tarde" value="1">
+                                    <label class="form-check-label" for="periodo_tarde">Tarde</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="periodo_noite" ng-model="form.periodo_noite" value="1">
+                                    <label class="form-check-label" for="periodo_noite">Noite</label>
+                                </div>
+                            </div>
+                            <div class="form-group col-lg-6 col-md-6 col-sm-12 col-xs-12">
+
+                                <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                    <input class="" type="checkbox" id="avisar_emergencia" ng-model="form.avisar_emergencia">
+                                    <label class="" for="avisar_emergencia">Em caso de emergência familiar avisar alguém?</label>
+                                    <input type="text" class="form-control" placeholder="Identificar o contato, nome, telefone  " id="contato_emergencia" ng-model="form.contato_emergencia" ng-disabled="!form.avisar_emergencia" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                <fieldset>
+                                    <legend>Moradores</legend>
+                                    <span class="text-muted">Preencha os dados dos moradores e clique em "Incluir morador" para ir incluindo vários.</span>
+
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="nome">Nome <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="nome" ng-model="morador.nome" ng-required="true" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="idade">Idade <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="idade" ng-model="morador.idade" ng-required="true" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="telefone">Telefone</label>
+                                        <input type="text" class="form-control" id="telefone" ng-model="morador.telefone" ng-required="true" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="email">Email</label>
+                                        <input type="text" class="form-control" id="email" ng-model="morador.email" ng-required="true" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="parentesco">Grau de parentesco</label>
+                                        <input type="text" class="form-control" id="parentesco" ng-model="morador.parentesco" ng-required="true" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="escolaridade">Escolaridade</label>
+                                        <input type="text" class="form-control" id="escolaridade" ng-model="morador.escolaridade" ng-required="true" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <input class="" type="checkbox" id="necessidades_especiais" ng-model="morador.necessidades_especiais">
+                                        <label class="" for="necessidades_especiais">Portador necessidades especiais?</label>
+                                        <input type="text" class="form-control" placeholder="Qual?" id="necessidades_especiais_qual" ng-model="morador.necessidades_especiais_qual" ng-disabled="!morador.necessidades_especiais" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <button class="btn btn-primary" type="button" ng-click="incluirMorador()">
+                                            <i class="fa fa-plus"></i> Incluir morador
+                                        </button>
+                                    </div>
+
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12" ng-show="moradores.length > 0">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped">
+                                                <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th>Nome</th>
+                                                    <th>Idade</th>
+                                                    <th>Telefone</th>
+                                                    <th>Email</th>
+                                                    <th>Grau de parentesco</th>
+                                                    <th>Escolaridade</th>
+                                                    <th>Nec. especiais?</th>
+                                                    <th>Qual nec. especial?</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <tr ng-repeat="m in moradores track by $index">
+                                                    <td>
+                                                        <button class="btn btn-sm btn-danger" type="button" ng-click="removerMorador($index)">
+                                                            <i class="fa fa-trash"></i>
+                                                        </button>
+                                                    </td>
+                                                    <td ng-bind="m.nome"></td>
+                                                    <td ng-bind="m.idade"></td>
+                                                    <td ng-bind="m.telefone"></td>
+                                                    <td ng-bind="m.email"></td>
+                                                    <td ng-bind="m.parentesco"></td>
+                                                    <td ng-bind="m.escolaridade"></td>
+                                                    <td ng-bind="m.necessidades_especiais ? 'SIM' : 'NÂO'"></td>
+                                                    <td ng-bind="m.necessidades_especiais_qual"></td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </div>
+                            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                <fieldset>
+                                    <legend>Veículos</legend>
+                                    <span class="text-muted">Preencha os dados do veículo e clique em "Incluir veículo" para ir incluindo vários.</span>
+
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="veiculo_marca">Marca <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="veiculo_marca" ng-model="veiculo.marca" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="veiculo_modelo">Modelo <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="veiculo_modelo" ng-model="veiculo.modelo" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="veiculo_cor">Cor <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="veiculo_cor" ng-model="veiculo.cor" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="veiculo_placa">Placa <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="veiculo_placa" ng-model="veiculo.placa" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <button class="btn btn-primary" type="button" ng-click="incluirVeiculo()">
+                                            <i class="fa fa-plus"></i> Incluir veículo
+                                        </button>
+                                    </div>
+
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12" ng-show="veiculos.length > 0">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped">
+                                                <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th>Marca</th>
+                                                    <th>Modelo</th>
+                                                    <th>Cor</th>
+                                                    <th>Placa</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <tr ng-repeat="m in veiculos track by $index">
+                                                    <td>
+                                                        <button class="btn btn-sm btn-danger" type="button" ng-click="removerVeiculo($index)">
+                                                            <i class="fa fa-trash"></i>
+                                                        </button>
+                                                    </td>
+                                                    <td ng-bind="m.marca"></td>
+                                                    <td ng-bind="m.modelo"></td>
+                                                    <td ng-bind="m.cor"></td>
+                                                    <td ng-bind="m.placa"></td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="mt-1">
+                                    <legend>Pets</legend>
+                                    <span class="text-muted">Preencha os dados do pet caso possua e clique em "Incluir pet" para ir incluindo vários.</span>
+
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="pet_nome">Nome <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="pet_nome" ng-model="pet.nome" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="pet_raca">Raça <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="pet_raca" ng-model="pet.raca" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <label for="pet_porte">Porte <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="pet_porte" ng-model="pet.porte" />
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <button class="btn btn-primary" type="button" ng-click="incluirPet()">
+                                            <i class="fa fa-plus"></i> Incluir pet
+                                        </button>
+                                    </div>
+                                    <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12" ng-show="pets.length > 0">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped">
+                                                <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th>Nome</th>
+                                                    <th>Raça</th>
+                                                    <th>Porte</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <tr ng-repeat="m in pets track by $index">
+                                                    <td>
+                                                        <button class="btn btn-sm btn-danger" type="button" ng-click="removerPet($index)">
+                                                            <i class="fa fa-trash"></i>
+                                                        </button>
+                                                    </td>
+                                                    <td ng-bind="m.nome"></td>
+                                                    <td ng-bind="m.raca"></td>
+                                                    <td ng-bind="m.porte"></td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </div>
+                        <div class="form-row mt-1">
+                            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                <fieldset>
+                                    <legend>Proprietário</legend>
+                                    <span class="text-muted">Preencha os dados do proprietário caso você seja inquilino.</span>
+
+                                    <div class="form-group">
+                                        <label for="nome_proprietario">Nome</label>
+                                        <input type="text" class="form-control" id="nome_proprietario" ng-model="form.nome_proprietario" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="contato_proprietario">Contato</label>
+                                        <input type="text" class="form-control" id="contato_proprietario" ng-model="form.contato_proprietario" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="email_proprietario">Email</label>
+                                        <input type="text" class="form-control" id="email_proprietario" ng-model="form.email_proprietario" />
+                                    </div>
+                                </fieldset>
+                            </div>
+                            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                <fieldset>
+                                    <legend>Imobiliária</legend>
+                                    <span class="text-muted">Preencha os dados da imobiliária caso você seja inquilino.</span>
+
+                                    <div class="form-group">
+                                        <label for="nome_imobiliaria">Nome</label>
+                                        <input type="text" class="form-control" id="nome_imobiliaria" ng-model="form.nome_imobiliaria" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="nome_corretor_imobiliaria">Corretor</label>
+                                        <input type="text" class="form-control" id="nome_corretor_imobiliaria" ng-model="form.nome_corretor_imobiliaria" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="contato_imobiliaria">Contato</label>
+                                        <input type="text" class="form-control" id="contato_imobiliaria" ng-model="form.contato_imobiliaria" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="email_imobiliaria">Email</label>
+                                        <input type="text" class="form-control" id="email_imobiliaria" ng-model="form.email_imobiliaria" />
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <button type="button" class="btn btn-success" ng-click="enviar()">
+                        <i class="fa fa-check" ng-show="!enviando"></i>
+                        <i class="fa fa-spin fa-spinner" ng-show="enviando"></i>
+                        Enviar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,287 @@
+<div class="sidebar">
+  <nav class="sidebar-nav">
+    <ul class="nav">
+      <li class="nav-item">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.main"><i class="fa fa-home"></i> Home</a>
+      </li>
+
+      <li class="divider"></li>
+
+      <li class="nav-item">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.condominios.listar" ng-show="possuiPermissao(['A'])">
+          <i class="fa fa-building"></i> Condomínios
+        </a>
+      </li>
+
+      <li class="nav-item nav-dropdown" ng-class="{open: $state.includes('app.documentos')}" ng-show="possuiPermissao(['M', 'A', 'S'])">
+        <a class="nav-link nav-dropdown-toggle" ng-class="{active: $state.includes('app.documentos')}" href="#">
+          <i class="fa fa-file-text"></i> Documentos
+        </a>
+        <ul class="nav-dropdown-items">
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.documentos.adicionar" ng-show="possuiPermissao(['A', 'S'])">
+                <i class="fa fa-plus"></i> Adicionar
+            </a>
+          </li>
+          <!--
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.documentos.adicionarLote" ng-show="possuiPermissao(['A', 'S'])">
+                <i class="fa fa-plus"></i> Adicionar em Lote
+            </a>
+          </li>
+          -->
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.documentos.atas">
+              <i class="fa fa-file-text-o"></i> Atas
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.documentos.comunicados">
+              <i class="fa fa-file-text-o"></i> Comunicados
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.documentos.balancetes">
+              <i class="fa fa-file-text-o"></i> Balancetes
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.documentos.convencao">
+              <i class="fa fa-file-text-o"></i> Convenção
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.documentos.contratos">
+              <i class="fa fa-file-text-o"></i> Contratos
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.documentos.extratoDiario">
+              <i class="fa fa-file-text-o"></i> Extrato diário
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.documentos.regulamentoInterno">
+              <i class="fa fa-file-text-o"></i> Regulamento interno
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.documentos.pastas">
+              <i class="fa fa-file-text-o"></i> Pastas
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.documentos.outros">
+              <i class="fa fa-file-text-o"></i> Outros
+            </a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="nav-item" ng-show="possuiPermissao(['M', 'S'])">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.boletos.listar">
+          <i class="fa fa-barcode"></i> Boletos
+        </a>
+      </li>
+
+      <li class="nav-item" ng-show="possuiPermissao(['A'])">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.boletos.admListagem">
+          <i class="fa fa-barcode"></i> Boletos
+        </a>
+      </li>
+
+      <li class="nav-item" ng-show="possuiPermissao(['A'])">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.enquetes.listar">
+          <i class="fa fa-area-chart"></i> Enquetes
+        </a>
+      </li>
+
+      <li class="nav-item nav-dropdown" ng-class="{open: $state.includes('app.usuarios')}" ng-show="possuiPermissao(['A','S'])">
+        <a class="nav-link nav-dropdown-toggle" ng-class="{active: $state.includes('app.usuarios')}" href="#">
+          <i class="fa fa-newspaper-o"></i> Classificados
+        </a>
+        <ul class="nav-dropdown-items">
+          <li class="nav-item">
+            <a class="nav-link" ui-sref="app.classificados.pendentes">
+              <i class="fa fa-hourglass"></i> Pendentes
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref="app.classificados.listar">
+              <i class="fa fa-newspaper-o"></i> Classificados
+            </a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.classificados.listar" ng-show="possuiPermissao(['M'])">
+          <i class="fa fa-newspaper-o"></i> Classificados
+        </a>
+      </li>
+
+      <li class="nav-item" ng-show="possuiPermissao(['A', 'M', 'S', 'Z'])">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.ocorrencias.listar">
+          <i class="fa fa-warning"></i> Ocorrências
+        </a>
+      </li>
+
+      <li class="nav-item" ng-show="possuiPermissao(['P'])">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.ocorrencias.correspondencias">
+          <i class="fa fa-cube"></i> Correspondências
+        </a>
+      </li>
+
+      <!--<li class="nav-item">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.assembleiavirtual">
+          <i class="icon-speech"></i> Avisos SMS<span class="badge badge-success">em breve</span>
+        </a>
+      </li>-->
+
+      <!--<li class="divider"></li>-->
+
+      <li class="nav-item nav-dropdown" ng-class="{open: $state.includes('app.reservas')}" ng-show="possuiPermissao(['A', 'M', 'S', 'Z'])">
+        <a class="nav-link nav-dropdown-toggle" ng-class="{active: $state.includes('app.reservas')}" href="#">
+          <i class="fa fa-calendar"></i> Reservas
+        </a>
+        <ul class="nav-dropdown-items">
+          <li class="nav-item" ng-show="possuiPermissao(['A', 'M', 'S', 'Z'])">
+            <a class="nav-link" ui-sref="app.reservas.reservar">
+              <i class="fa fa-plus"></i> Reservar
+            </a>
+          </li>
+          <li class="nav-item" ng-show="possuiPermissao(['Z'])">
+            <a class="nav-link" ui-sref="app.reservas.aguardando-vistoria">
+              <i class="fa fa-file"></i> Reservas ag. vistoria
+            </a>
+          </li>
+          <li class="nav-item" ng-show="possuiPermissao(['M', 'S'])">
+            <a class="nav-link" ui-sref="app.reservas.listar">
+              <i class="fa fa-calendar"></i> Minhas reservas
+            </a>
+          </li>
+          <li class="nav-item" ng-show="possuiPermissao(['A', 'S'])">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.reservas.listarAdm">
+              <i class="fa fa-calendar"></i> Reservas
+            </a>
+          </li>
+          <li class="nav-item" ng-show="possuiPermissao(['A', 'S'])">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.recursos.listar">
+              <i class="fa fa-cutlery"></i> Áreas comuns
+            </a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="nav-item nav-dropdown" ng-class="{open: ($state.includes('app.despesas') || $state.includes('app.categorias')) }" ng-show="possuiPermissao(['S', 'A'])">
+        <a class="nav-link nav-dropdown-toggle" ng-class="{active: ($state.includes('app.despesas') || $state.includes('app.categorias'))}" href="#">
+          <i class="fa fa-money"></i> Despesas
+        </a>
+        <ul class="nav-dropdown-items">
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.despesas.listar">
+              <i class="fa fa-file-text"></i> Despesas
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.categorias.listar">
+              <i class="fa fa-th"></i> Categorias
+            </a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="nav-item" ng-show="possuiPermissao(['A'])">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.emails.listar">
+          <i class="fa fa-envelope-o"></i> Emails enviados
+        </a>
+      </li>
+
+      <li class="nav-item nav-dropdown" ng-class="{open: $state.includes('app.relatorios')}" ng-show="possuiPermissao(['A', 'S', 'Z'])">
+        <a class="nav-link nav-dropdown-toggle" ng-class="{active: $state.includes('app.relatorios')}" href="#">
+          <i class="fa fa-file-text"></i> Relatórios
+        </a>
+        <ul class="nav-dropdown-items">
+          <li class="nav-item" ng-show="possuiPermissao(['A', 'S'])">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.relatorios.reservas">
+              <i class="fa fa-file-text-o"></i> Reservas
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.relatorios.reservas_calendario">
+              <i class="fa fa-file-text-o"></i> Reservas (Calend.)
+            </a>
+          </li>
+          <li class="nav-item" ng-show="possuiPermissao(['A', 'S'])">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.relatorios.despesas">
+              <i class="fa fa-file-text-o"></i> Despesas
+            </a>
+          </li>
+        </ul>
+      </li>
+
+      <!--<li class="nav-item">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.assembleiavirtual">
+          <i class="icon-pie-chart"></i> Assemb. virtual<span class="badge badge-success">em breve</span>
+        </a>
+      </li>-->
+
+      <li class="nav-item nav-dropdown" ng-class="{open: $state.includes('app.usuarios')}" ng-show="possuiPermissao(['A'])">
+        <a class="nav-link nav-dropdown-toggle" ng-class="{active: $state.includes('app.usuarios')}" href="#">
+          <i class="fa fa-user"></i> Usuários
+        </a>
+        <ul class="nav-dropdown-items">
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.usuarios.listar">
+              <i class="fa fa-users"></i> Usuários
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="app.usuarios.importar">
+              <i class="fa fa-upload"></i> Importar
+            </a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="nav-item" ng-show="possuiPermissao(['M'])">
+        <a class="nav-link" ng-click="faleComSindico()">
+          <i class="fa fa-envelope"></i> Falar com o síndico
+        </a>
+      </li>
+
+      <li class="nav-item" ng-show="possuiPermissao(['M'])">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.usuarios.atualizacaocadastral">
+          <i class="fa fa-file"></i> Atualização cadastral
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link" ui-sref-active="active" ui-sref="app.usuarios.meuperfil">
+          <i class="fa fa-user"></i> Meu perfil</a>
+      </li>
+      
+      <li class="nav-item">
+        <a class="nav-link" ui-sref-active="active" ng-click="logout()" style="cursor: pointer;"><i class="fa fa-power-off"></i> Sair</a>
+      </li>
+      <!--<li class="nav-item nav-dropdown" ng-class="{open: $state.includes('app.pages')}">
+        <a class="nav-link nav-dropdown-toggle" ng-class="{active: $state.includes('app.pages')}" href="#"><i class="icon-star"></i> Pages</a>
+        <ul class="nav-dropdown-items">
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="appSimple.login"><i class="icon-star"></i> Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="appSimple.register"><i class="icon-star"></i> Register</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="appSimple.404"><i class="icon-star"></i> Error 404</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" ui-sref-active="active" ui-sref="appSimple.500"><i class="icon-star"></i> Error 500</a>
+          </li>
+        </ul>
+      </li>-->
+
+    </ul>
+  </nav>
+</div>

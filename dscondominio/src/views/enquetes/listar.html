@@ -1,0 +1,33 @@
+<div class="animated fadeIn">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <strong ng-bind="tituloCard"></strong>
+        </div>
+        <div class="card-body">
+          <div class="col-md-12">
+            <form ng-show="condominios.length > 0">
+              <div class="form-row align-items-center">
+                <div class="col-md-6">
+                  <label class="mr-sm-2" for="condominios">Condomínio</label>
+                  <select id="condominios" ng-model="filtro.condominio" class="form-control"
+                          ng-options="c.id as c.nome for c in condominios track by c.id"></select>
+                </div>
+                <div class="col-auto my-1">
+                  <button class="btn btn-primary" style="margin-top: 28px;" ng-click="filtrar()">
+                    <i class="fa fa-filter"></i> Buscar
+                  </button>
+                </div>
+              </div>
+            </form>
+            <hr />
+          </div>
+          <div class="col-md-12">
+            <kendo-grid id="grid" k-options="gridConfig" k-rebind="gridConfig"></kendo-grid>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

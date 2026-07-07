@@ -1,0 +1,8 @@
+# Backup DB exceto tabelas de logs (grandes) com execução as 8am
+0 8 * * * /home/opc/scripts/backup-dscondominio-exceto-logs.sh >> /home/opc/backup-db/mysql/backup-dscondominio-exceto-logs.log
+
+# Backup DB somente de logs (fila de emails e emails logs) com execução as 7am
+0 7 * * * /home/opc/scripts/backup-dscondominio-logs.sh >> /home/opc/backup-db/mysql/backup-dscondominio-logs.log
+
+# Clean old backups
+0 9 * * * find /home/opc/backup-db/mysql -mtime +1 -exec rm -f {} \;

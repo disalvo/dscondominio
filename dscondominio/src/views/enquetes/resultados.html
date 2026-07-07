@@ -1,0 +1,34 @@
+<div class="modal fade">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" ng-bind="tituloModal"></h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h5>{{enquete.titulo}}</h5>
+                <table class="table table-responsive-sm table-hover table-outline">
+                    <thead>
+                    <tr>
+                        <th width="70%">Opção</th>
+                        <th>Votos</th>
+                        <th>Percentual (%)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr ng-repeat="o in resultados track by $index">
+                        <td ng-bind="o.opcao"></td>
+                        <td ng-bind="o.votos"></td>
+                        <td ng-bind="o.percentual"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="fechar()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

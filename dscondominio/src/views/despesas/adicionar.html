@@ -1,0 +1,212 @@
+<div class="modal fade">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" ng-bind="modalTitle"></h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="" name="formDespesa">
+                    <div class="form-group">
+                        <label for="condominios">Condomínio:</label>
+                        <select kendo-combo-box
+                                id="condominios"
+                                ng-model="despesa.condominio_id"
+                                class="form-control"
+                                style="width: 100%;"
+                                k-options="condominioOpt"
+                                ng-required="true"
+                        ></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="categorias">Categoria:</label>
+                        <select kendo-combo-box
+                                id="categorias"
+                                ng-model="despesa.categoria_id"
+                                style="width: 100%;"
+                                k-options="categoriaOpt"
+                                ng-required="true"
+                        ></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="descricao">Descrição:</label>
+                        <textarea
+                                id="descricao"
+                                class="form-control"
+                                ng-model="despesa.descricao"
+                                ng-required="true"
+                        ></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="data">Data:</label>
+                        <input
+                                kendo-date-picker
+                                id="data"
+                                ng-model="despesa.data"
+                                k-options="dataOpt"
+                                class="form-control"
+                                ng-required="true"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="quantidade">Quantidade:</label>
+                        <input
+                            type="text"
+                            id="quantidade"
+                            class="form-control"
+                            ng-model="despesa.qtde"
+                            ng-change="calcularQtde()"
+                            ui-number-mask="0"
+                            ng-required="true"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="total">Total:</label>
+                        <input
+                            type="text"
+                            id="total"
+                            class="form-control"
+                            ng-model="despesa.total"
+                            ng-change="calcularTotal()"
+                            ui-number-mask
+                            ng-required="true"
+                            ng-disabled="valorCategoria !== null"
+                        />
+                    </div>
+                    <div class="form-group" ng-if="despesa.id === undefined">
+                        <h6><strong>Repetir Transação</strong></h6>
+                        <hr />
+
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="repetir_transacao" id="semRepeticao" value="sem_repeticao" ng-model="despesa.repetir_transacao" ng-checked="true" ng-click="alterarRepeticao()" />
+                            <label class="form-check-label" for="semRepeticao">Sem repetição</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="repetir_transacao" id="parcelamento" value="mensal" ng-model="despesa.repetir_transacao" ng-click="alterarRepeticao()" />
+                            <label class="form-check-label" for="parcelamento">Parcelamento (Mensal)</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="repetir_transacao" id="avancado" value="avancado" ng-model="despesa.repetir_transacao" ng-click="alterarRepeticao()" />
+                            <label class="form-check-label" for="avancado">Avançado</label>
+                        </div>
+                    </div>
+                    <div class="form-group" ng-show="despesa.id === undefined && despesa.repetir_transacao === 'mensal'">
+                        <div class="row">
+                            <div class="col-xs-3 col-md-3 col-sm-3">
+                                <label for="mensal_iniciar">Iniciar na parcela:</label>
+                            </div>
+                            <div class="col-xs-2 col-md-2 col-sm-2">
+                                <input
+                                        type="text"
+                                        id="mensal_iniciar"
+                                        class="form-control"
+                                        ng-model="despesa.mensal.iniciar"
+                                        ng-change="calcularTotalMensal()"
+                                        ui-number-mask="0"
+                                        ng-required="(despesa.repetir_transacao === 'mensal')"
+                                />
+                            </div>
+                            <div class="col-xs-1 col-md-1 col-sm-1">
+                                <label for="mensal_de">de</label>
+                            </div>
+                            <div class="col-xs-2 col-md-2 col-sm-2">
+                                <input
+                                        type="text"
+                                        id="mensal_de"
+                                        class="form-control"
+                                        ng-model="despesa.mensal.de"
+                                        ng-change="calcularTotalMensal()"
+                                        ui-number-mask="0"
+                                        ng-required="(despesa.repetir_transacao === 'mensal')"
+                                />
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-xs-3 col-md-3 col-sm-3">
+                                <label for="total">Total:</label>
+                            </div>
+                            <div class="col-xs-3 col-md-3 col-sm-3">
+                                <label for="total" ng-bind="despesa.mensal.total | currency"></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" ng-show="despesa.id === undefined && despesa.repetir_transacao === 'avancado'">
+                        <div class="row">
+                            <div class="col-xs-3 col-md-3 col-sm-3">
+                                <label for="total">Repetir a cada:</label>
+                            </div>
+                            <div class="col-xs-2 col-md-2 col-sm-2">
+                                <input
+                                        type="text"
+                                        id="repetir_a_cada"
+                                        class="form-control"
+                                        ng-model="despesa.avancado.repetir_cada "
+                                        ui-number-mask="0"
+                                        ng-change="calcularTotalAvancado()"
+                                        ng-required="(despesa.repetir_transacao === 'avancado')"
+                                />
+                            </div>
+                            <div class="col-xs-2 col-md-2 col-sm-2">
+                                <select
+                                        name="avancado_periodo"
+                                        id="avancado_periodo"
+                                        ng-model="despesa.avancado.periodo"
+                                        class="form-control"
+                                        ng-required="(despesa.repetir_transacao === 'avancado')"
+                                >
+                                    <option value="dia">dia</option>
+                                    <option value="semana">semana</option>
+                                    <option value="mes">mês</option>
+                                    <option value="ano">ano</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-xs-3 col-md-3 col-sm-3">
+                                <label for="total">Número de ocorrências:</label>
+                            </div>
+                            <div class="col-xs-2 col-md-2 col-sm-2">
+                                <input
+                                        type="text"
+                                        id="avancado_numero_ocorrencias"
+                                        class="form-control"
+                                        ng-model="despesa.avancado.numero_ocorrencias"
+                                        ui-number-mask="0"
+                                        ng-change="calcularTotalAvancado()"
+                                        ng-required="(despesa.repetir_transacao === 'avancado')"
+                                />
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-xs-3 col-md-3 col-sm-3">
+                                <label for="total">Total:</label>
+                            </div>
+                            <div class="col-xs-3 col-md-3 col-sm-3">
+                                <label for="total" ng-bind="despesa.avancado.total | currency"></label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <script id="noDataTemplate" type="text/x-kendo-tmpl">
+                <div>
+                    Categoria não existente. Deseja cadastrar a categoria '#: instance.text() #'?
+                </div>
+                <br />
+                <button class="k-button" ng-click="adicionarCategoria('#: instance.element[0].id #', '#: instance.text() #')">Cadastrar!</button>
+    </script>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="fechar()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancelar
+                </button>
+                <button type="button" ng-click="salvar(true)" class="btn btn-success" ng-disabled="formDespesa.$invalid">
+                    <i class="fa fa-check"></i> Salvar e continuar
+                </button>
+                <button type="button" ng-click="salvar()" class="btn btn-success" ng-disabled="formDespesa.$invalid">
+                    <i class="fa fa-check"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

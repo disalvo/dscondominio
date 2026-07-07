@@ -22,7 +22,7 @@ class UsuariosController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('auth', ['except' => ['login', 'logged']]);
+        $this->middleware('auth:api', ['except' => ['login', 'logged']]);
 
         parent::__construct();
     }

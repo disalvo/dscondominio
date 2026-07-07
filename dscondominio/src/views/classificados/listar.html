@@ -1,0 +1,93 @@
+<div class="animated fadeIn">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header" ng-show="possuiPermissao(['M'])">
+          <!--<strong ng-bind="tituloCard"></strong>-->
+          <button class="btn btn-sm- btn-primary pull-right" ng-click="adicionar()">
+            <i class="fa fa-plus"></i> Anunciar
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="col-md-12">
+            <form ng-show="categorias.length > 0">
+              <div class="form-row align-items-center">
+                <div ng-class="{'d-none': possuiPermissao(['M']) , 'col-md-6': !possuiPermissao(['M'])}">
+                  <label class="mr-sm-2" for="condominio">Condomínio</label>
+                  <select id="condominio" ng-model="filtro.condominio" class="form-control"
+                          ng-options="c.id as c.nome for c in condominios track by c.id"></select>
+                </div>
+                <div class="" ng-class="{'col-md-10': possuiPermissao(['M']) , 'col-md-4': !possuiPermissao(['M'])}">
+                  <label class="mr-sm-2" for="categoria">Categoria</label>
+                  <select id="categoria" ng-model="filtro.categoria" class="form-control"
+                          ng-options="c.id as c.nome for c in categorias track by c.id"></select>
+                </div>
+                <div class="col-auto my-1">
+                  <button class="btn btn-primary" style="margin-top: 28px;" ng-click="filtrar()">
+                    <i class="fa fa-filter"></i> Buscar
+                  </button>
+                </div>
+              </div>
+            </form>
+            <hr />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-lg-3" ng-repeat="a in classificados track by $index">
+      <div class="card anuncio">
+        <div class="card-body text-center">
+          <div class="text-muted text-uppercase font-weight-bold anuncio-titulo" ng-bind="a.titulo"></div>
+          <div>
+            <img src="{{urlImagens}}{{a.logo}}" alt="{{a.titulo}}" class="img-thumbnail">
+          </div>
+          <div class="text-value-xs py-3">
+            {{ a.descricao | limitTo: 150 }}{{a.descricao.length > 150 ? '...' : ''}}
+          </div>
+          <div class="text-value-xs py-3" ng-if="a.preco != null">
+            Valor: R${{a.preco}}
+          </div>
+          <ul class="anuncio-icones">
+            <li ng-if="a.telefone">
+              <a href="tel:{{a.telefone}}">
+                <i class="fa fa-phone"></i>
+              </a>
+            </li>
+            <li ng-if="a.whatsapp">
+              <a href="{{a.whatsapp}}" target="_blank">
+                <i class="fa fa-whatsapp"></i>
+              </a>
+            </li>
+            <li ng-if="a.instagram != null">
+              <a href="https://instagram.com/{{a.instagram}}" target="_blank">
+                <i class="fa fa-instagram"></i>
+              </a>
+            </li>
+            <li ng-if="a.facebook != null">
+              <a href="https://facebook.com/{{a.facebook}}" target="_blank">
+                <i class="fa fa-facebook"></i>
+              </a>
+            </li>
+            <li ng-if="a.site!= null">
+              <a href="{{a.site}}" target="_blank">
+                <i class="fa fa-chrome"></i>
+              </a>
+            </li>
+            <li ng-if="a.email">
+              <a href="mailto:{{a.email}}">
+                <i class="fa fa-envelope-o"></i>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-12">
+      <div class="alert alert-info" ng-show="classificados.length === 0">
+        Nenhum anúncio encontrado.
+      </div>
+    </div>
+  </div>
+</div>

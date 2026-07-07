@@ -1,0 +1,44 @@
+<div class="animated fadeIn">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <strong ng-bind="tituloCard"></strong>
+                </div>
+                <div class="card-body">
+                    <form action="" class="form-inline">
+                        <div class="form-row">
+                            <div class="form-group col-md-6 col-lg-3">
+                                <label for="calendario">Mês:</label>
+                                <input id="calendario" kendo-date-picker k-options="calendarioOpt" k-ng-model="data"
+                                       class="form-control" />
+                            </div>
+                            <div class="form-group col-md-5" ng-show="possuiPermissao(['A', 'S']) && condominios.length > 0">
+                                <label for="condominios">Condomínio:</label>
+                                <select id="condominios" ng-model="condominioId" class="form-control"
+                                        ng-options="c.id as c.nome for c in condominios" style="width: 100%;"></select>
+                            </div>
+                            <div class="form-group" style="display: flex; align-content: flex-end;">
+                                <button type="button" class="btn btn-success" ng-click="gerar()" ng-disabled="data === undefined || condominioId === null">
+                                    <i class="fa fa-file-excel-o"></i> Gerar relatório
+                                </button>    
+                            </div>
+                        </div>
+                    </form>
+                    <div class="mt-3">
+                        <div id="calendar" style="max-width: 100%;"></div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fc-content {
+        white-space: normal !important;
+        align-items: normal !important;
+    }
+</style>

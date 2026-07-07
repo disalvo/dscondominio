@@ -1,0 +1,83 @@
+<div class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content" ng-show="!isLoading">
+            <div class="modal-header">
+                <h4 class="modal-title">Vistoria de reserva de área comum</h4>
+                <button type="button" class="close" ng-click="close(false)" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <tbody>
+                        <tr>
+                            <td>Área comum: </td>
+                            <td>{{reserva.recurso}}</td>
+                        </tr>
+                        <tr>
+                            <td>Data: </td>
+                            <td>{{reserva.data}}</td>
+                        </tr>
+                        <tr>
+                            <td>Solicitante: </td>
+                            <td>{{reserva.solicitante}}
+                                <span>/ UNID. {{reserva.unidade}}</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <tbody>
+                        <tr>
+                            <td>
+                                <label for="situacao">Situação:</label>
+                            </td>
+                            <td>
+                                <select
+                                    id="situacao"
+                                    class="form-control"
+                                    ng-model="vistoria.situacao"
+                                    name="situacao"
+                                    ng-change="vistoria.situacao === 'EM_CONFORMIDADE' ? vistoria.observacao = '' : null"
+                                >
+                                    <option value="EM_CONFORMIDADE">Em conformidade</option>
+                                    <option value="NAO_CONFORMIDADE">Não Conformidade</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr ng-show="vistoria.situacao === 'NAO_CONFORMIDADE'">
+                            <td>
+                                <label for="observacao">Observação:</label>
+                            </td>
+                            <td>
+                                <textarea
+                                    id="observacao"
+                                    class="form-control"
+                                    ng-model="vistoria.observacao"
+                                    name="observacao"
+                                    cols="40"
+                                    rows="8"
+                                >
+                                </textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">
+                                <button class="btn btn-sm btn-primary mt-1" ng-click="enviarVistoria()">
+                                    <i class="fa fa-check"></i> Salvar
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" ng-click="close()" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
