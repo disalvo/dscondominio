@@ -156,7 +156,7 @@ class RegisterControllerTest extends TestCase
         ]);
 
         $inviteLink = $response->json('result.invite_link');
-        $this->assertStringContainsString('/invite/', $inviteLink);
+        $this->assertStringContainsString('/register-morador/', $inviteLink);
 
         $usuario = Usuario::where('email', 'sindico@teste.com')->first();
         $this->assertNotNull($usuario);
@@ -196,13 +196,22 @@ class RegisterControllerTest extends TestCase
         $response->assertJson([
             'error' => false,
             'result' => [
-                'condominio_nome' => 'Condominio Teste',
+                'condominio' => [
+                    'nome' => 'Condominio Teste',
+                    'cep' => '01234567',
+                    'numero' => '123',
+                    'localidade' => 'São Paulo',
+                    'uf' => 'SP',
+                ],
                 'email_sindico' => 'sindico@teste.com',
             ],
         ]);
         $response->assertJsonStructure([
             'error',
-            'result' => ['condominio_id', 'condominio_nome', 'email_sindico'],
+            'result' => [
+                'condominio' => ['id', 'nome', 'cep', 'numero', 'localidade', 'uf'],
+                'email_sindico',
+            ],
         ]);
     }
 
@@ -341,5 +350,59 @@ class RegisterControllerTest extends TestCase
         $response = $this->postJson('/api/v1/auth/register-morador', []);
 
         $response->assertStatus(422);
+    }
+
+    public function test_register_morador_rejects_perfil_in_payload(): void
+    {
+        $registerResponse = $this->postJson('/api/v1/auth/register-condominio', $this->validCondominioData());
+        $inviteLink = $registerResponse->json('result.invite_link');
+        $token = last(explode('/', $inviteLink));
+
+        $response = $this->postJson('/api/v1/auth/register-morador', [
+            'nome' => 'Joao Morador',
+            'email' => 'joao@morador.com',
+            'senha' => 'Senha@123',
+            'token' => $token,
+            'bloco' => 'A',
+            'unidade' => '201',
+            'perfil' => 'S',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson([
+            'error' => true,
+            'msg' => 'Não é permitido definir o perfil. O papel de morador é atribuído automaticamente.',
+        ]);
+    }
+
+    public function test_invite_info_returns_condominio_object(): void
+    {
+        $registerResponse = $this->postJson('/api/v1/auth/register-condominio', $this->validCondominioData());
+
+        $inviteLink = $registerResponse->json('result.invite_link');
+        $token = last(explode('/', $inviteLink));
+
+        $response = $this->getJson("/api/v1/auth/invite-info/{$token}");
+
+        $response->assertStatus(200);
+        $response->assertJsonStructure([
+            'error',
+            'result' => [
+                'condominio' => ['id', 'nome', 'cep', 'numero', 'localidade', 'uf'],
+                'email_sindico',
+            ],
+        ]);
+
+        $result = $response->json('result');
+        $this->assertArrayHasKey('condominio', $result);
+        $this->assertArrayHasKey('id', $result['condominio']);
+        $this->assertArrayHasKey('nome', $result['condominio']);
+        $this->assertArrayHasKey('cep', $result['condominio']);
+        $this->assertArrayHasKey('numero', $result['condominio']);
+        $this->assertArrayHasKey('localidade', $result['condominio']);
+        $this->assertArrayHasKey('uf', $result['condominio']);
+        $this->assertEquals('Condominio Teste', $result['condominio']['nome']);
+        $this->assertEquals('São Paulo', $result['condominio']['localidade']);
+        $this->assertEquals('SP', $result['condominio']['uf']);
     }
 }

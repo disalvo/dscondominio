@@ -37,7 +37,7 @@ export interface RegisterMoradorData {
   senha: string
   numero: string
   bloco: string
-  invite_token: string
+  token: string
 }
 
 export interface RegisterMoradorResponse {
@@ -179,7 +179,7 @@ export default function useRegister() {
           senha: data.senha,
           numero: data.numero,
           bloco: data.bloco,
-          invite_token: data.invite_token,
+          token: data.token,
         }
       )
 
