@@ -93,7 +93,7 @@ export default function RegisterMorador() {
       senha: senha,
       numero: numero.trim(),
       bloco: bloco.trim(),
-      invite_token: token,
+      token: token,
     })
 
     if (result) {

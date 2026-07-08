@@ -97,7 +97,7 @@ class RegisterController extends Controller
             'expires_at' => $expiresAt,
         ]);
 
-        $inviteLink = env('APP_URL', 'https://app.dscondominio.com') . '/invite/' . $token;
+        $inviteLink = env('APP_URL', 'https://app.dscondominio.com') . '/register-morador/' . $token;
 
         return response()->json([
             'error' => false,
@@ -163,8 +163,14 @@ class RegisterController extends Controller
         return response()->json([
             'error' => false,
             'result' => [
-                'condominio_id' => $condominio->id,
-                'condominio_nome' => $condominio->nome,
+                'condominio' => [
+                    'id' => $condominio->id,
+                    'nome' => $condominio->nome,
+                    'cep' => $condominio->cep,
+                    'numero' => $condominio->numero,
+                    'localidade' => $condominio->cidade,
+                    'uf' => $condominio->uf,
+                ],
                 'email_sindico' => $invite->email_sindico,
             ],
         ]);
@@ -172,6 +178,13 @@ class RegisterController extends Controller
 
     public function registerMorador(Request $request)
     {
+        if ($request->has('perfil')) {
+            return response()->json([
+                'error' => true,
+                'msg' => 'Não é permitido definir o perfil. O papel de morador é atribuído automaticamente.',
+            ], 422);
+        }
+
         $request->validate([
             'nome' => 'required|string|max:50',
             'email' => 'required|email|max:50',
