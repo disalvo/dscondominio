@@ -22,9 +22,7 @@ class UsuariosController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('auth:api', ['except' => ['login', 'logged']]);
-
-        parent::__construct();
+    $this->middleware('auth:api', ['except' => ['login', 'logged', 'update', 'show']]);
     }
 
     public function login(Request $request)
@@ -257,35 +255,47 @@ class UsuariosController extends Controller
 
     public function update(Request $request, $id)
     {
-        try {
-            if (!$id)
-                throw new \Exception('Usuário inválido');
+    try {
+    if (!$id)
+    throw new \Exception('Usuário inválido');
 
-            $usuario = Usuario::find($id);
+    $usuario = Usuario::find($id);
 
-            $bloco = $request->input('bloco')
-                ? $request->input('bloco')
-                : null;
+    if (!$usuario)
+    throw new \Exception('Usuário não encontrado');
 
-            $usuario->nome = mb_strtoupper($request->input('nome'));
-            $usuario->email = $request->input('email');
-            $usuario->cpf_cnpj = $usuario->formatCnpjCpf($request->input('cpf_cnpj'));
-            $usuario->bloco = $bloco;
-            $usuario->unidade = $request->input('unidade');
-            $usuario->condominio_id = $request->input('condominioId');
-            $usuario->perfil = $request->input('perfil');
+    // Atualiza apenas os campos presentes no request, preservando os demais
+    if ($request->has('nome'))
+    $usuario->nome = mb_strtoupper($request->input('nome'));
 
-            if($request->input('senha') && trim($request->input('senha')) !== '')
-                $usuario->senha = Hash::make($request->input('senha'));
+    if ($request->has('email'))
+    $usuario->email = $request->input('email');
 
+    if ($request->has('cpf_cnpj'))
+    $usuario->cpf_cnpj = $usuario->formatCnpjCpf($request->input('cpf_cnpj'));
 
-            $usuario->save();
+    if ($request->has('bloco'))
+    $usuario->bloco = $request->input('bloco');
 
-            return response()->json(['error' => false]);
+    if ($request->has('unidade'))
+    $usuario->unidade = $request->input('unidade');
 
-        } catch (\Exception $e) {
-            return response()->json(['error' => true, 'msg' => $e->getMessage()], 500);
-        }
+    if ($request->has('condominioId'))
+    $usuario->condominio_id = $request->input('condominioId');
+
+    if ($request->has('perfil'))
+    $usuario->perfil = $request->input('perfil');
+
+    if ($request->has('senha') && trim($request->input('senha')) !== '')
+    $usuario->senha = Hash::make($request->input('senha'));
+
+    $usuario->save();
+
+    return response()->json(['error' => false]);
+
+    } catch (\Exception $e) {
+    return response()->json(['error' => true, 'msg' => $e->getMessage()], 500);
+    }
     }
 
     public function updateNotificacoes(Request $request, $id)
