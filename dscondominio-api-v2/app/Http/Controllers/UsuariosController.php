@@ -22,7 +22,9 @@ class UsuariosController extends Controller
      */
     public function __construct()
     {
-    $this->middleware('auth:api', ['except' => ['login', 'logged', 'update', 'show']]);
+        parent::__construct();
+
+        $this->middleware('auth:api', ['except' => ['login', 'logged']]);
     }
 
     public function login(Request $request)
@@ -255,47 +257,63 @@ class UsuariosController extends Controller
 
     public function update(Request $request, $id)
     {
-    try {
-    if (!$id)
-    throw new \Exception('Usuário inválido');
+        try {
+            if (!$id) {
+                throw new \Exception('Usuário inválido');
+            }
 
-    $usuario = Usuario::find($id);
+            $usuario = Usuario::find($id);
 
-    if (!$usuario)
-    throw new \Exception('Usuário não encontrado');
+            if (!$usuario) {
+                throw new \Exception('Usuário não encontrado');
+            }
 
-    // Atualiza apenas os campos presentes no request, preservando os demais
-    if ($request->has('nome'))
-    $usuario->nome = mb_strtoupper($request->input('nome'));
+            // Verifica permissão: admin/síndico podem atualizar qualquer um, morador só o próprio
+            $usuarioLogado = $this->usuario;
+            if (!$usuarioLogado->isAdmin() && !$usuarioLogado->isSindico() && $usuarioLogado->id !== $usuario->id) {
+                throw new \Exception('Sem permissão para atualizar este usuário');
+            }
 
-    if ($request->has('email'))
-    $usuario->email = $request->input('email');
+            // Atualiza apenas os campos presentes no request, preservando os demais
+            if ($request->has('nome')) {
+                $usuario->nome = mb_strtoupper($request->input('nome'));
+            }
 
-    if ($request->has('cpf_cnpj'))
-    $usuario->cpf_cnpj = $usuario->formatCnpjCpf($request->input('cpf_cnpj'));
+            if ($request->has('email')) {
+                $usuario->email = $request->input('email');
+            }
 
-    if ($request->has('bloco'))
-    $usuario->bloco = $request->input('bloco');
+            if ($request->has('cpf_cnpj')) {
+                $usuario->cpf_cnpj = $usuario->formatCnpjCpf($request->input('cpf_cnpj'));
+            }
 
-    if ($request->has('unidade'))
-    $usuario->unidade = $request->input('unidade');
+            if ($request->has('bloco')) {
+                $usuario->bloco = $request->input('bloco');
+            }
 
-    if ($request->has('condominioId'))
-    $usuario->condominio_id = $request->input('condominioId');
+            if ($request->has('unidade')) {
+                $usuario->unidade = $request->input('unidade');
+            }
 
-    if ($request->has('perfil'))
-    $usuario->perfil = $request->input('perfil');
+            if ($request->has('condominioId')) {
+                $usuario->condominio_id = $request->input('condominioId');
+            }
 
-    if ($request->has('senha') && trim($request->input('senha')) !== '')
-    $usuario->senha = Hash::make($request->input('senha'));
+            if ($request->has('perfil')) {
+                $usuario->perfil = $request->input('perfil');
+            }
 
-    $usuario->save();
+            if ($request->has('senha') && trim($request->input('senha')) !== '') {
+                $usuario->senha = Hash::make($request->input('senha'));
+            }
 
-    return response()->json(['error' => false]);
+            $usuario->save();
 
-    } catch (\Exception $e) {
-    return response()->json(['error' => true, 'msg' => $e->getMessage()], 500);
-    }
+            return response()->json(['error' => false]);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => true, 'msg' => $e->getMessage()], 500);
+        }
     }
 
     public function updateNotificacoes(Request $request, $id)
@@ -341,6 +359,12 @@ class UsuariosController extends Controller
     public function show(Request $request, $id)
     {
         try {
+            // Usuário logado só pode ver o próprio perfil, exceto admin/síndico
+            $usuarioLogado = $this->usuario;
+            if (!$usuarioLogado || ($usuarioLogado->id != $id && !$usuarioLogado->isAdmin() && !$usuarioLogado->isSindico())) {
+                return response()->json(['error' => true, 'msg' => 'Não autorizado a visualizar este perfil.'], 403);
+            }
+
             $user = Usuario::select(
                 'id', 'nome', 'email', 'unidade', 'bloco', 'perfil', 'condominio_id', 'cpf_cnpj', 'email_boletos',
                 'email_documentos', 'email_reservas'

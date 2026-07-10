@@ -14,6 +14,27 @@ class UsuariosUpdateTest extends TestCase
     {
         parent::setUp();
 
+        Schema::create('condominios', function ($table) {
+            $table->integer('id', true);
+            $table->string('nome', 100);
+            $table->string('cnpj', 20)->nullable();
+            $table->string('endereco', 200)->nullable();
+            $table->string('telefone', 20)->nullable();
+            $table->string('email', 100)->nullable();
+            $table->integer('empresa_id')->nullable();
+            $table->dateTime('created_at')->nullable();
+            $table->dateTime('updated_at')->nullable();
+            $table->softDeletes();
+        });
+
+        Schema::create('empresas', function ($table) {
+            $table->integer('id', true);
+            $table->string('nome', 100);
+            $table->string('cnpj', 20)->nullable();
+            $table->dateTime('created_at')->nullable();
+            $table->dateTime('updated_at')->nullable();
+        });
+
         Schema::create('usuarios', function ($table) {
             $table->integer('id', true);
             $table->string('nome', 50);
@@ -54,11 +75,27 @@ class UsuariosUpdateTest extends TestCase
     protected function tearDown(): void
     {
         Schema::dropIfExists('usuarios');
+        Schema::dropIfExists('condominios');
+        Schema::dropIfExists('empresas');
         parent::tearDown();
     }
 
     private function createUsuario(array $overrides = []): Usuario
     {
+        // Create condominio and empresa if needed
+        DB::table('condominios')->insertOrIgnore([
+            'id' => 1, 'nome' => 'Condomínio Teste', 'empresa_id' => 1,
+            'created_at' => now(), 'updated_at' => now()
+        ]);
+        DB::table('condominios')->insertOrIgnore([
+            'id' => 2, 'nome' => 'Condomínio Teste 2', 'empresa_id' => 1,
+            'created_at' => now(), 'updated_at' => now()
+        ]);
+        DB::table('empresas')->insertOrIgnore([
+            'id' => 1, 'nome' => 'Empresa Teste',
+            'created_at' => now(), 'updated_at' => now()
+        ]);
+
         return Usuario::create(array_merge([
             'nome' => 'Morador Original',
             'email' => 'morador@teste.com',
@@ -177,6 +214,8 @@ class UsuariosUpdateTest extends TestCase
      */
     public function test_update_with_nonexistent_id_returns_error(): void
     {
+        // Create a valid user first
+        $usuario = $this->createUsuario(['id' => 100]);
         $response = $this->putJson('/api/v1/usuarios/99999', [
             'nome' => 'Qualquer',
         ], ['Authorization-Key' => 'valid-token-123']);
