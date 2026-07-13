@@ -129,6 +129,7 @@ class UsuariosController extends Controller
                 'condominio_nome' => (!is_null($user->condominio)) ? $user->condominio->nome : null,
                 'unidadeStr' => Usuario::getMultiplosCondominioParaLogin($user),
                 'unidadesDisponiveis' => Usuario::getMultiplosCondominio($user, $user->id),
+                'tema' => $user->tema ?? 'light',
             ]);
 
         } catch (\Exception $e) {
@@ -191,7 +192,8 @@ class UsuariosController extends Controller
                 'perfil' => $user->perfil,
                 'condominio_id' => $user->condominio_id,
                 'condominio_nome' => (!is_null($user->condominio)) ? $user->condominio->nome : null,
-                'unidades' => Usuario::getMultiplosCondominio($user, $user->id)
+                'unidades' => Usuario::getMultiplosCondominio($user, $user->id),
+                'tema' => $user->tema ?? 'light',
             ]);
         } catch (\Exception $e) {
             return response()->json(['error' => true, 'msg' => $e->getMessage()], 500);
@@ -315,6 +317,37 @@ class UsuariosController extends Controller
         }
     }
 
+    public function updateTema(Request $request, $id)
+    {
+        try {
+            if (!$id) {
+                throw new \Exception('Usuário inválido');
+            }
+
+            $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+                'tema' => 'required|in:light,dark',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json(['error' => true, 'msg' => $validator->errors()->first()], 422);
+            }
+
+            $usuario = Usuario::find($id);
+
+            if (!$usuario) {
+                throw new \Exception('Usuário não encontrado');
+            }
+
+            $usuario->tema = $request->input('tema');
+            $usuario->save();
+
+            return response()->json(['error' => false, 'result' => ['tema' => $usuario->tema]]);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => true, 'msg' => $e->getMessage()], 500);
+        }
+    }
+
     public function alterarPerfil(Request $request, $id)
     {
         try {
@@ -343,7 +376,7 @@ class UsuariosController extends Controller
         try {
             $user = Usuario::select(
                 'id', 'nome', 'email', 'unidade', 'bloco', 'perfil', 'condominio_id', 'cpf_cnpj', 'email_boletos',
-                'email_documentos', 'email_reservas'
+                'email_documentos', 'email_reservas', 'tema'
             )
             ->where('id', $id)
             ->first();

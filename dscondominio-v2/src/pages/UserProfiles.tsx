@@ -4,6 +4,7 @@ import PageMeta from "../components/common/PageMeta"
 import PageBreadcrumb from "../components/common/PageBreadCrumb"
 import api from "../services/api"
 import { useAuthStore } from "../stores/authStore"
+import { useTheme } from "../context/ThemeContext"
 
 function PasswordStrength({ password }: { password: string }) {
   if (!password) return null
@@ -85,6 +86,7 @@ export default function UserProfiles() {
   const [notifDocumentos, setNotifDocumentos] = useState(false)
   const [notifBoletos, setNotifBoletos] = useState(false)
   const [savingNotif, setSavingNotif] = useState(false)
+  const { theme: currentTheme, setTheme: setCurrentTheme } = useTheme()
 
   useEffect(() => {
   if (!user?.id) return
@@ -290,6 +292,29 @@ export default function UserProfiles() {
             >
               {savingNotif ? "Salvando..." : "Salvar preferências"}
             </button>
+          </div>
+        </div>
+
+        {/* Tema */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+          <h3 className="mb-5 text-lg font-semibold text-gray-800 dark:text-white/90">
+            Aparência
+          </h3>
+          <div className="flex gap-4">
+            {([["light", "Claro", "☀️"], ["dark", "Escuro", "🌙"]] as const).map(([value, label, icon]) => (
+              <button
+                key={value}
+                onClick={() => setCurrentTheme(value)}
+                className={`flex items-center gap-3 rounded-lg border-2 px-6 py-4 text-sm font-medium transition-all ${
+                  currentTheme === value
+                    ? "border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-500/10 dark:text-blue-400"
+                    : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-gray-600"
+                }`}
+              >
+                <span className="text-xl">{icon}</span>
+                <span>{label}</span>
+              </button>
+            ))}
           </div>
         </div>
       </div>

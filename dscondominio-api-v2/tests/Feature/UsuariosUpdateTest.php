@@ -45,6 +45,7 @@ class UsuariosUpdateTest extends TestCase
             $table->dateTime('password_reset_expires_at')->nullable();
             $table->dateTime('password_reset_requested_at')->nullable();
             $table->boolean('login_blocked')->default(false);
+            $table->string('tema', 10)->default('light');
         });
 
         // Create the view that Controller constructor queries

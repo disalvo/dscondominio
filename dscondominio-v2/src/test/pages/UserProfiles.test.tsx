@@ -23,7 +23,17 @@ vi.mock("../../components/common/PageMeta", () => ({
  default: () => null,
 }))
 vi.mock("../../components/common/PageBreadCrumb", () => ({
- default: ({ pageTitle }: { pageTitle: string }) => <h1>{pageTitle}</h1>,
+  default: ({ pageTitle }: { pageTitle: string }) => <h1>{pageTitle}</h1>,
+}))
+
+// Mock useTheme
+const mockSetTheme = vi.fn()
+vi.mock("../../context/ThemeContext", () => ({
+  useTheme: () => ({
+    theme: "light",
+    setTheme: mockSetTheme,
+    toggleTheme: vi.fn(),
+  }),
 }))
 
 // Mock api
@@ -205,17 +215,102 @@ describe("UserProfiles - Bloco e Unidade", () => {
  })
  })
 
- it("has placeholder text for bloco and unidade inputs", () => {
- render(
- <MemoryRouter>
- <UserProfiles />
- </MemoryRouter>
- )
+  it("has placeholder text for bloco and unidade inputs", () => {
+  render(
+  <MemoryRouter>
+  <UserProfiles />
+  </MemoryRouter>
+  )
 
- const blocoInput = screen.getByPlaceholderText("Ex: A, B, Torre 1")
- const unidadeInput = screen.getByPlaceholderText("Ex: 101, 202, 303")
- 
- expect(blocoInput).toHaveAttribute("placeholder", "Ex: A, B, Torre 1")
- expect(unidadeInput).toHaveAttribute("placeholder", "Ex: 101, 202, 303")
- })
+  const blocoInput = screen.getByPlaceholderText("Ex: A, B, Torre 1")
+  const unidadeInput = screen.getByPlaceholderText("Ex: 101, 202, 303")
+  
+  expect(blocoInput).toHaveAttribute("placeholder", "Ex: A, B, Torre 1")
+  expect(unidadeInput).toHaveAttribute("placeholder", "Ex: 101, 202, 303")
+  })
+})
+
+describe("UserProfiles - Tema (Aparência)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(api.get).mockResolvedValue({
+      data: {
+        email_reservas: "1",
+        email_documentos: "1",
+        email_boletos: "0",
+        bloco: "A",
+        unidade: "101",
+        tema: "light",
+      },
+    })
+  })
+
+  it("renders the Aparência / Tema section with heading", () => {
+    render(
+      <MemoryRouter>
+        <UserProfiles />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByText("Aparência")).toBeInTheDocument()
+  })
+
+  it("renders Claro and Escuro buttons", () => {
+    render(
+      <MemoryRouter>
+        <UserProfiles />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByText("Claro")).toBeInTheDocument()
+    expect(screen.getByText("Escuro")).toBeInTheDocument()
+  })
+
+  it("highlights the Claro button when theme is light", () => {
+    render(
+      <MemoryRouter>
+        <UserProfiles />
+      </MemoryRouter>
+    )
+
+    const claroButton = screen.getByText("Claro").closest("button")
+    expect(claroButton?.className).toContain("border-blue-500")
+  })
+
+  it("calls setTheme when Escuro button is clicked", () => {
+    render(
+      <MemoryRouter>
+        <UserProfiles />
+      </MemoryRouter>
+    )
+
+    const escuroButton = screen.getByText("Escuro").closest("button")
+    fireEvent.click(escuroButton!)
+
+    expect(mockSetTheme).toHaveBeenCalledWith("dark")
+  })
+
+  it("calls setTheme when Claro button is clicked with dark theme", () => {
+    vi.mocked(api.get).mockResolvedValue({
+      data: {
+        email_reservas: "1",
+        email_documentos: "1",
+        email_boletos: "0",
+        bloco: "A",
+        unidade: "101",
+        tema: "dark",
+      },
+    })
+
+    render(
+      <MemoryRouter>
+        <UserProfiles />
+      </MemoryRouter>
+    )
+
+    const claroButton = screen.getByText("Claro").closest("button")
+    fireEvent.click(claroButton!)
+
+    expect(mockSetTheme).toHaveBeenCalledWith("light")
+  })
 })

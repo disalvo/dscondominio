@@ -205,3 +205,39 @@ src/pages/{Entidade}/{Entidade}List.tsx      — thin orchestrator (modals, user
 ```
 
 Then register the route in `src/App.tsx` inside the `<AuthGuard>` block.
+
+## Theme Persistence (Tema do Usuário)
+
+### Visão Geral
+
+A preferência de tema claro/escuro do frontend (`dscondominio-v2`) é persistida no backend, na coluna `tema` da tabela `usuarios`. Isso permite que a preferência de tema persista entre dispositivos e sessões, não apenas no `localStorage` local do navegador.
+
+### Backend (Laravel)
+
+- **Coluna:** `tema` (string, 10 chars, default `'light'`) na tabela `usuarios` — valores válidos: `'light'` | `'dark'`
+- **Migration:** `2026_07_13_000001_add_tema_to_usuarios_table.php` (adiciona a coluna)
+- **Model:** `Usuario.php` — `tema` está em `$fillable`
+- **Controller:** `UsuariosController@updateTema` — valida `tema ∈ {light, dark}` (retorna 422 se inválido), salva e retorna `{error: false, result: {tema: ...}}`
+- **Rota:** `PUT /api/v1/usuarios/updateTema/{id}` (auth obrigatória via `Authorization-Key`)
+- **Endpoints que retornam `tema`:** `POST /api/v1/login`, `GET /api/v1/logged`, `GET /api/v1/usuarios/{id}` (show) — todos incluem o campo `tema` para o frontend inicializar o ThemeContext corretamente
+
+### Frontend (React)
+
+- **ThemeContext** (`src/context/ThemeContext.tsx`):
+  - Lê o tema inicial do usuário logado (via `useAuthStore`); se não houver, faz fallback para `localStorage`
+  - Expõe `theme`, `setTheme(t)` (que aplica + sincroniza com backend), e `toggleTheme()`
+  - `setTheme` aplica no `document.documentElement` + salva em `localStorage` + chama `PUT /v1/usuarios/updateTema/{id}`
+  - Para usuário não logado: mantém o comportamento legado (apenas localStorage), sem chamar a API
+- **authStore** (`src/stores/authStore.ts`): a interface `User` inclui o campo opcional `tema?: string`
+- **Página de Perfil** (`src/pages/UserProfiles.tsx`): seção "Aparência" com botões Claro/Escuro que chamam `setTheme` do ThemeContext
+  - **Observação:** A implementação inline na página UserProfiles foi preferida sobre um componente separado `ThemeSettingsView` para reduzir indireção (mas segue o mesmo padrão visual)
+
+### Testes
+
+- **PHPUnit** (`tests/Feature/UsuariosUpdateTemaTest.php`): cobre update para dark/light, valor inválido (422), usuário inexistente (500), sem auth (401), show retorna `tema`, e fluxo update → show reflete mudança
+- **Vitest** (`src/test/pages/UserProfiles.test.tsx`): mocka `ThemeContext` e testa renderização da seção "Aparência", botões Claro/Escuro, e chamadas a `setTheme`
+
+### Pitfalls Conhecidos
+
+- **Tests PHPUnit com SQLite:** A função `setUp()` de cada teste de feature precisa criar a view SQL `v_condominio_usuario_logado` manualmente porque o SQLite de teste não tem as views de produção. Ver `UsuariosUpdateTemaTest.php` como exemplo de setUp/tearDown correto.
+- **authStore + ThemeContext:** O ThemeContext chama diretamente `useAuthStore.getState()` dentro do `syncThemeToBackend` para acessar o usuário atual sem precisar incluir `user` nas dependências do `useEffect` (evitar re-runs).

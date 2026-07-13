@@ -43,6 +43,7 @@ class Usuario extends BaseModel implements Authenticatable
         'password_reset_expires_at',
         'password_reset_requested_at',
         'login_blocked',
+        'tema',
     ];
 
     protected $appends = [
