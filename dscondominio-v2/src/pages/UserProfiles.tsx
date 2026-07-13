@@ -72,6 +72,8 @@ export default function UserProfiles() {
   const setUser = useAuthStore((s) => s.setUser)
 
   const [nome, setNome] = useState(user?.nome || "")
+  const [bloco, setBloco] = useState(user?.bloco || "")
+  const [unidade, setUnidade] = useState(user?.unidade || "")
   const [savingNome, setSavingNome] = useState(false)
 
   const [senhaAtual, setSenhaAtual] = useState("")
@@ -85,28 +87,30 @@ export default function UserProfiles() {
   const [savingNotif, setSavingNotif] = useState(false)
 
   useEffect(() => {
-    if (!user?.id) return
-    api.get(`/v1/usuario/${user.id}`).then((res) => {
-      const data = res.data.data || res.data
-      setNotifReservas(data.email_reservas === "1" || data.email_reservas === true)
-      setNotifDocumentos(data.email_documentos === "1" || data.email_documentos === true)
-      setNotifBoletos(data.email_boletos === "1" || data.email_boletos === true)
-    }).catch(() => {})
+  if (!user?.id) return
+  api.get(`/v1/usuario/${user.id}`).then((res) => {
+  const data = res.data.data || res.data
+  setNotifReservas(data.email_reservas === "1" || data.email_reservas === true)
+  setNotifDocumentos(data.email_documentos === "1" || data.email_documentos === true)
+  setNotifBoletos(data.email_boletos === "1" || data.email_boletos === true)
+  setBloco(data.bloco || "")
+  setUnidade(data.unidade || "")
+  }).catch(() => {})
   }, [user])
 
   async function handleSaveNome() {
-    if (!user?.id || !nome.trim()) return
-    setSavingNome(true)
-    try {
-      await api.put(`/v1/usuarios/${user.id}`, { nome })
-      setUser({ ...user, nome })
-      toast.success("Nome atualizado com sucesso!")
-    } catch (err: any) {
-      toast.error(err.response?.data?.msg || "Erro ao atualizar nome")
-    } finally {
-      setSavingNome(false)
-    }
-  }
+   if (!user?.id || !nome.trim()) return
+   setSavingNome(true)
+   try {
+   await api.put(`/v1/usuarios/${user.id}`, { nome, bloco, unidade })
+   setUser({ ...user, nome, bloco, unidade })
+   toast.success("Perfil atualizado com sucesso!")
+   } catch (err: any) {
+   toast.error(err.response?.data?.msg || "Erro ao atualizar perfil")
+   } finally {
+   setSavingNome(false)
+   }
+   }
 
   async function handleSaveSenha() {
     if (novaSenha !== confirmSenha) {
@@ -181,6 +185,35 @@ export default function UserProfiles() {
             >
               {savingNome ? "Salvando..." : "Salvar"}
             </button>
+          </div>
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Bloco
+              </label>
+              <input
+                type="text"
+                value={bloco}
+                onChange={(e) => setBloco(e.target.value)}
+                placeholder="Ex: A, B, Torre 1"
+                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Se não houver bloco, deixar vazio
+              </p>
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Unidade
+              </label>
+              <input
+                type="text"
+                value={unidade}
+                onChange={(e) => setUnidade(e.target.value)}
+                placeholder="Ex: 101, 202, 303"
+                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
           </div>
         </div>
 
