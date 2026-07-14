@@ -13,6 +13,7 @@ export interface User {
   condominioId?: number
   condominio_nome?: string
   condominioNome?: string
+  tema?: string
 }
 
 interface LoginResult {

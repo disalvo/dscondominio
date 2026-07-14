@@ -132,6 +132,7 @@ Route::prefix('v1')->group(function () {
     Route::put('usuarios/{id}', [UsuariosController::class, 'update']);
     Route::put('usuarios/updateNotificacoes/{id}', [UsuariosController::class, 'updateNotificacoes']);
     Route::put('usuarios/alterarPerfil/{id}', [UsuariosController::class, 'alterarPerfil']);
+    Route::put('usuarios/updateTema/{id}', [UsuariosController::class, 'updateTema']);
     Route::delete('usuarios/{id}', [UsuariosController::class, 'delete']);
     Route::post('Usuarios/EsqueciMinhaSenha', [UsuariosController::class, 'esqueciMinhaSenha']);
     Route::get('Usuarios/ValidarKeyResetSenha', [UsuariosController::class, 'validarKeyResetSenha']);
