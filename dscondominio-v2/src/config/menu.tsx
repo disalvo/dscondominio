@@ -8,6 +8,7 @@ import {
   PieChartIcon,
   TableIcon,
   UserCircleIcon,
+  DollarLineIcon,
 } from "../icons"
 
 export interface NavItem {
@@ -113,6 +114,18 @@ export const navItems: NavItem[] = [
     path: "/calendar",
     perfis: ALL,
     disabled: true,
+  },
+  {
+    name: "Planos",
+    icon: <DollarLineIcon />,
+    path: "/planos",
+    perfis: ADM_SINDICO,
+  },
+  {
+    name: "Assinatura",
+    icon: <DollarLineIcon />,
+    path: "/assinatura",
+    perfis: ADM_SINDICO,
   },
   {
     name: "Perfil",

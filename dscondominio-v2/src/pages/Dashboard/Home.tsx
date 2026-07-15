@@ -1,8 +1,11 @@
 import PageMeta from "../../components/common/PageMeta";
 import { useAuthStore } from "../../stores/authStore";
+import UpgradeBanner from "../../components/assinatura/UpgradeBanner";
 
 export default function Home() {
   const user = useAuthStore((s) => s.user) || { nome: "Usuário", condominio_nome: "Condomínio não identificado" };
+
+  const showUpgradeBanner = user?.perfil === "S"
 
   return (
     <>
@@ -10,6 +13,8 @@ export default function Home() {
         title="Painel Principal | DSCondomínio"
         description="Painel de controle principal do condomínio integrando backend em Laravel com frontend em React."
       />
+
+      {showUpgradeBanner && <UpgradeBanner />}
       
       <div className="grid grid-cols-12 gap-4 md:gap-6">
         <div className="col-span-12 xl:col-span-12">

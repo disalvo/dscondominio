@@ -36,6 +36,9 @@ import BasicTables from "./pages/Tables/BasicTables";
 import FormElements from "./pages/Forms/FormElements";
 import Blank from "./pages/Blank";
 import AppLayout from "./layout/AppLayout";
+import PlanosList from "./pages/Planos/PlanosList";
+import AssinaturaStatus from "./pages/Assinatura/AssinaturaStatus";
+import Contratar from "./pages/Assinatura/Contratar";
 import { ScrollToTop } from "./components/common/ScrollToTop";
 import Home from "./pages/Dashboard/Home";
 import { Toaster } from "react-hot-toast";
@@ -64,6 +67,9 @@ export default function App() {
             <Route path="/classificados" element={<DisabledRouteGuard path="/classificados"><ClassificadosList /></DisabledRouteGuard>} />
             <Route path="/condominios" element={<CondominiosList />} />
             <Route path="/categorias" element={<CategoriasList />} />
+            <Route path="/planos" element={<PlanosList />} />
+            <Route path="/assinatura" element={<AssinaturaStatus />} />
+            <Route path="/assinatura/contratar/:planoId" element={<Contratar />} />
             <Route path="/calendar" element={<DisabledRouteGuard path="/calendar"><Calendar /></DisabledRouteGuard>} />
             <Route path="/blank" element={<Blank />} />
 

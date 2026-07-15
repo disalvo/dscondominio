@@ -318,3 +318,69 @@ Classe central de integração. Métodos:
 - **Cliente Asaas reutilizável:** Antes de criar, sempre `GET /v3/customers?cpfCnpj=...` — o Asaas retorna 422 ao criar cliente duplicado.
 - **Sanitização de payload:** `webhook_events.raw_payload` deve ser sanitizado (remover dados sensíveis de cartão etc.) antes de persistir.
 
+## SaaS Frontend (React)
+
+Issue #21 — Telas de Planos, Contratação e Status de Assinatura.
+
+### Telas
+
+| Página | Rota | Descrição |
+|--------|------|-----------|
+| PlanosList | `/planos` | Comparação de planos (Gratuito, Essencial, Premium, Administradora) |
+| AssinaturaStatus | `/assinatura` | Status da assinatura + progress bars de limites |
+| Contratar | `/assinatura/contratar/:planoId` | Contratação com QR Code PIX + polling |
+
+### Hooks
+
+- **`usePlanos`** (`src/hooks/usePlanos.ts`): `GET /v1/planos` → `{ planos, loading, error, refetch }`
+- **`useAssinatura`** (`src/hooks/useAssinatura.ts`): `buscarStatus(condominioId)`, `contratar(planoId)`, `cancelar()`, `pollingStatus(condominioId, onComplete)` (10s interval, max 60 iterações)
+
+### Componentes
+
+| Componente | Localização | Purpose |
+|------------|-------------|---------|
+| `PlanoCard` | `src/components/planos/PlanoCard.tsx` | Card individual de plano |
+| `PlanosView` | `src/components/planos/PlanosView.tsx` | Grid de cards + loading skeleton |
+| `LimiteIndicator` | `src/components/assinatura/LimiteIndicator.tsx` | Progress bar reutilizável |
+| `AssinaturaStatus` | `src/components/assinatura/AssinaturaStatus.tsx` | Status + progress bars + botões |
+| `ContratacaoForm` | `src/components/assinatura/ContratacaoForm.tsx` | Form com checkbox LGPD + display PIX |
+| `PixQRCode` | `src/components/assinatura/PixQRCode.tsx` | QR Code + Copia e Cola + countdown |
+| `CancelarModal` | `src/components/assinatura/CancelarModal.tsx` | Modal de confirmação de cancelamento |
+| `UpgradeBanner` | `src/components/assinatura/UpgradeBanner.tsx` | Banner dismissível no Dashboard |
+| `MobileRedirect` | `src/components/assinatura/MobileRedirect.tsx` | Tela de redirecionamento mobile |
+
+### Store
+
+- `src/stores/upgradeBannerStore.ts` — Zustand session store: `dismissed: boolean`, `dismiss(): void`
+
+### API Response Shapes
+
+**GET /v1/planos** → `{ error: false, result: [{ id, nome, slug, preco, limite_unidades, limite_armazenamento_mb, limite_reservas_mes, recursos: string[], ativo: bool }] }`
+
+**GET /v1/condominios/{id}/assinatura** → `{ error: false, result: { plano: Plano, limites: { unidades, documentos, reservas }, proximo_vencimento, status } }`
+
+**POST /v1/assinaturas/contratar** → `{ error: false, result: { assinatura, plano, pix: { encodedImage, payload, expirationDate } } }`
+
+### Comportamentos de UX
+
+- **Polling:** Após contratar, auto-poll a cada 10s por 10 min até status `ativo`. Se confirmado → redirect Dashboard. Se expirar → "Pagamento não confirmado".
+- **UpgradeBanner:** Visível para síndicos (perfil="S") no Plano Gratuito. Dispensível por sessão (Zustand).
+- **MobileRedirect:** Nenhum pagamento nativo em mobile — redirecionamento para painel web com `window.open()`.
+- **Consentimento LGPD:** Checkbox obrigatório antes de contratar. Mensagem: "Concordo que meus dados sejam compartilhados com a Asaas para processamento de pagamentos."
+
+### Testes (Vitest)
+
+5 novos arquivos com 20 testes:
+- `usePlanos.test.tsx` (4 testes) — loading, sucesso, erro
+- `useAssinatura.test.tsx` (6 testes) — buscarStatus, contratar, cancelar, polling, clearPixInfo
+- `PlanosView.test.tsx` (5 testes) — renderização dos 4 planos, loading skeleton, botão Assinar
+- `AssinaturaStatus.test.tsx` (4 testes) — progress bars, status, botões upgrade/cancelar
+- `ContratacaoForm.test.tsx` (5 testes) — validação do checkbox LGPD obrigatório
+
+Total: 10 test files, 57 tests passando (incluindo existentes).
+
+### Menu (src/config/menu.tsx)
+
+- "Planos" (`/planos`) — Admin (A) e Síndico (S)
+- "Assinatura" (`/assinatura`) — Admin (A) e Síndico (S)
+
