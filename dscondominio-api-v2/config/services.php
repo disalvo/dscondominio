@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'asaas' => [
+        'base_url' => env('ASAAS_BASE_URL', 'https://sandbox.asaas.com/api'),
+        'api_key' => env('ASAAS_API_KEY'),
+        'webhook_token' => env('ASAAS_WEBHOOK_TOKEN'),
+        'sandbox' => env('ASAAS_SANDBOX', true),
+        'dias_inadimplencia' => env('ASAAS_DIAS_INADIMPLENCIA', 7),
+        'dias_suspensao' => env('ASAAS_DIAS_SUSPENSAO', 15),
+    ],
+
 ];

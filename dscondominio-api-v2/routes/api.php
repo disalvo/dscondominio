@@ -23,6 +23,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ClassificadosController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\PlanosController;
+use App\Http\Controllers\AssinaturasController;
+use App\Http\Controllers\WebhookAsaasController;
 
 Route::get('/', function () {
     return ['message' => 'OK'];
@@ -39,6 +42,14 @@ Route::prefix('v1')->group(function () {
 
     Route::post('password/forgot', [PasswordResetController::class, 'forgot']);
     Route::post('password/reset', [PasswordResetController::class, 'reset']);
+
+    Route::get('planos', [PlanosController::class, 'index']);
+
+    Route::post('assinaturas/contratar', [AssinaturasController::class, 'contratar']);
+    Route::post('assinaturas/cancelar', [AssinaturasController::class, 'cancelar']);
+    Route::get('condominios/{id}/assinatura', [AssinaturasController::class, 'status']);
+
+    Route::post('webhooks/asaas', [WebhookAsaasController::class, 'handle']);
 
     Route::post('auth/register-condominio', [RegisterController::class, 'registerCondominio']);
     Route::get('auth/invite-info/{token}', [RegisterController::class, 'inviteInfo']);
