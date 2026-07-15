@@ -35,7 +35,8 @@ class Condominio extends Model
         'status',
         'empresa_id',
         'codigo_erp',
-        'config'
+        'config',
+        'plano_id',
     ];
 
     protected $casts = [
@@ -108,6 +109,11 @@ class Condominio extends Model
         return is_array($this->config) && array_key_exists('reservasBloquearDatasAcimaDias', $this->config)
             ? (int) $this->config['reservasBloquearDatasAcimaDias']
             : 0;
+    }
+
+    public function plano()
+    {
+        return $this->belongsTo(Plano::class, 'plano_id');
     }
 
     public static function getEmailNotificacao(Condominio $condominio)

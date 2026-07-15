@@ -241,3 +241,80 @@ A preferência de tema claro/escuro do frontend (`dscondominio-v2`) é persistid
 
 - **Tests PHPUnit com SQLite:** A função `setUp()` de cada teste de feature precisa criar a view SQL `v_condominio_usuario_logado` manualmente porque o SQLite de teste não tem as views de produção. Ver `UsuariosUpdateTemaTest.php` como exemplo de setUp/tearDown correto.
 - **authStore + ThemeContext:** O ThemeContext chama diretamente `useAuthStore.getState()` dentro do `syncThemeToBackend` para acessar o usuário atual sem precisar incluir `user` nas dependências do `useEffect` (evitar re-runs).
+
+## SaaS: Planos, Assinaturas e Integração Asaas (Backend)
+
+### Visão Geral
+
+Sistema de cobrança recorrente via API do **Asaas** integrado ao Laravel 11. Permite que condomínios contratem planos pagos (PIX recorrente), com webhook de confirmação, validação de limites por plano e reconciliação via cron.
+
+> **Issues relacionadas:** #19 (épico), #20 (backend — esta seção), #21 (frontend React)
+
+### Configuração
+
+- **Variáveis de ambiente** (`.env`, ver `.env.example`):
+  - `ASAAS_BASE_URL` (default sandbox: `https://sandbox.asaas.com/api`)
+  - `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`
+  - `ASAAS_SANDBOX` (boolean, default true)
+  - `ASAAS_DIAS_INADIMPLENCIA` (default 7), `ASAAS_DIAS_SUSPENSAO` (default 15)
+- **Config Laravel:** seção `asaas` em `config/services.php`
+
+### Modelagem de Dados
+
+| Tabela | Propósito | Notas |
+|--------|-----------|-------|
+| `planos` | Catálogo de planos (Gratuito, Essencial, Premium, Administradora) | Seeder `PlanosSeeder` popula os 4 planos. Campos `limite_*` nullable (Administradora = N/A). `recursos` é JSON. |
+| `condominio_assinaturas` | Assinatura ativa de cada condomínio | `asaas_subscription_id` UNIQUE (idempotência), `asaas_customer_id` INDEX, `status` enum (ativo, inadimplente, suspenso, cancelado, trial), soft delete |
+| `webhook_events` | Auditoria de webhooks Asaas | `asaas_webhook_id` UNIQUE (dedup), `raw_payload` JSON sanitizado, `status` (success/fail) |
+| `assinatura_logs` | Log de ações de assinatura | `origem` enum (webhook, cron, manual) |
+
+- **`condominios`** ganhou coluna nullable `plano_id` (FK → `planos.id`).
+- Migrations: `2026_07_15_000001..000005` — todas com `down()` funcional.
+
+### Endpoints da API
+
+| Método | Rota | Controller | Auth |
+|--------|------|------------|------|
+| GET | `/api/v1/planos` | `PlanosController@index` | **Público** (construtor vazio + sem middleware) |
+| POST | `/api/v1/assinaturas/contratar` | `AssinaturasController@contratar` | Síndico (`auth:api`) |
+| POST | `/api/v1/assinaturas/cancelar` | `AssinaturasController@cancelar` | Síndico (`auth:api`) |
+| GET | `/api/v1/condominios/{id}/assinatura` | `AssinaturasController@status` | Síndico (`auth:api`) |
+| POST | `/api/v1/webhooks/asaas` | `WebhookAsaasController@handle` | Token webhook (`ASAAS_WEBHOOK_TOKEN` via header `Authorization-Key` ou query — NÃO usa `auth:api`) |
+
+### AsaasService (`app/Services/AsaasService.php`)
+
+Classe central de integração. Métodos:
+- `criarCliente($nome, $cpfCnpj, $email)` — reutiliza cliente existente via `GET /v3/customers?cpfCnpj=...` (evita 422 de duplicidade)
+- `criarAssinatura($condominioId, $planoId)` — idempotente: se `asaas_subscription_id` ativo já existe, retorna sem chamar API. `POST /v3/subscriptions` com `cycle: "MONTHLY"`, `billingType: "PIX"`
+- `cancelarAssinatura($subscriptionId)` — `DELETE /v3/subscriptions/{id}`
+- `processarWebhook($payload)` — despacha por `event_type`
+- `sincronizarStatus()` — reconciliação via `GET /v3/subscriptions`
+
+**Resiliência:** HTTP client `->timeout(15)->retry(3, [2, 10, 60])`. Circuit breaker retorna HTTP 503 `{error: true, msg: "Serviço de pagamento indisponível..."}` em falhas consecutivas.
+
+### Jobs & Cron
+
+- `app/Jobs/ProcessAsaasWebhookJob.php` — processa webhook async
+- `app/Console/Commands/` — commands de reconciliação
+- Registrados em `routes/console.php` (schedule)
+
+### Testes PHPUnit
+
+4 arquivos em `tests/Feature/`, total 16 testes / 47 assertions:
+- `PlanosTest.php` — index retorna apenas planos ativos
+- `AssinaturasTest.php` — contratar (200/422), cancelar (200), status (retorna limites), sem auth (401)
+- `AsaasServiceTest.php` — criar cliente (reutiliza/novo), criar assinatura idempotente, cancelar
+- `WebhookAsaasTest.php` — token válido (200), token inválido (401), webhook duplicado ignorado, payment received completo (ativa) vs parcial (mantém inadimplente)
+
+**Padrões dos testes:**
+- `RefreshDatabase` trait; banco SQLite de teste
+- Webhook controller tem construtor vazio (NÃO chama `parent::__construct()`) — segue o mesmo pattern de endpoints públicos
+- Mocks do `AsaasService` via `$this->mock()` ou binding de container para evitar chamadas HTTP reais
+
+### Pitfalls Conhecidos (SaaS)
+
+- **Idempotência de assinatura:** Sempre checar `asaas_subscription_id` antes de chamar `POST /v3/subscriptions` — duplicar cobrança no Asaas é o bug mais grave.
+- **Webhook NÃO usa `auth:api`:** O webhook recebe um header `Authorization-Key` com `ASAAS_WEBHOOK_TOKEN` (valor fixo da config), validado manualmente no controller. Não pode passar pelo `auth:api` porque o token do Asaas não é um `api_token` de `usuarios`.
+- **Cliente Asaas reutilizável:** Antes de criar, sempre `GET /v3/customers?cpfCnpj=...` — o Asaas retorna 422 ao criar cliente duplicado.
+- **Sanitização de payload:** `webhook_events.raw_payload` deve ser sanitizado (remover dados sensíveis de cartão etc.) antes de persistir.
+
