@@ -43,4 +43,9 @@ class CondominioAssinatura extends Model
     {
         return $this->hasMany(AssinaturaLog::class, 'condominio_assinatura_id');
     }
+
+    public function pagamentos()
+    {
+        return $this->hasMany(Pagamento::class, 'condominio_assinatura_id');
+    }
 }

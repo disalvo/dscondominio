@@ -14,6 +14,11 @@ class SincronizarAssinaturas extends Command
     {
         $this->info('Sincronizando assinaturas...');
         $asaasService->sincronizarStatus();
+        $this->info('Status sincronizados.');
+
+        $asaasService->sincronizarPagamentos();
+        $this->info('Pagamentos sincronizados.');
+
         $this->info('Sincronização concluída.');
     }
 }

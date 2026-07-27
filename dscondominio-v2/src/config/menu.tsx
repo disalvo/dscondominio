@@ -128,6 +128,12 @@ export const navItems: NavItem[] = [
     perfis: ADM_SINDICO,
   },
   {
+    name: "Histórico de Pagamentos",
+    icon: <DollarLineIcon />,
+    path: "/assinatura/historico-pagamentos",
+    perfis: ADM_SINDICO,
+  },
+  {
     name: "Perfil",
     icon: <UserCircleIcon />,
     path: "/profile",
