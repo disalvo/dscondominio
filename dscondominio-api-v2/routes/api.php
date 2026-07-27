@@ -25,6 +25,8 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\PlanosController;
 use App\Http\Controllers\AssinaturasController;
+use App\Http\Controllers\PagamentosController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\WebhookAsaasController;
 
 Route::get('/', function () {
@@ -48,6 +50,10 @@ Route::prefix('v1')->group(function () {
     Route::post('assinaturas/contratar', [AssinaturasController::class, 'contratar']);
     Route::post('assinaturas/cancelar', [AssinaturasController::class, 'cancelar']);
     Route::get('condominios/{id}/assinatura', [AssinaturasController::class, 'status']);
+
+    Route::get('condominios/{id}/pagamentos', [PagamentosController::class, 'index']);
+
+    Route::post('push/subscribe', [PushSubscriptionController::class, 'store']);
 
     Route::post('webhooks/asaas', [WebhookAsaasController::class, 'handle']);
 

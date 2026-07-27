@@ -42,6 +42,10 @@ return [
         'sandbox' => env('ASAAS_SANDBOX', true),
         'dias_inadimplencia' => env('ASAAS_DIAS_INADIMPLENCIA', 7),
         'dias_suspensao' => env('ASAAS_DIAS_SUSPENSAO', 15),
+        'dias_antes_vencimento' => env('ASAAS_DIAS_ANTES_VENCIMENTO', 5),
+        'vapid_public_key' => env('VAPID_PUBLIC_KEY'),
+        'vapid_private_key' => env('VAPID_PRIVATE_KEY'),
+        'vapid_subject' => env('VAPID_SUBJECT', 'mailto:admin@dscondominio.com.br'),
     ],
 
 ];

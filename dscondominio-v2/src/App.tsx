@@ -39,6 +39,7 @@ import AppLayout from "./layout/AppLayout";
 import PlanosList from "./pages/Planos/PlanosList";
 import AssinaturaStatus from "./pages/Assinatura/AssinaturaStatus";
 import Contratar from "./pages/Assinatura/Contratar";
+import HistoricoPagamentos from "./pages/Assinatura/HistoricoPagamentos";
 import { ScrollToTop } from "./components/common/ScrollToTop";
 import Home from "./pages/Dashboard/Home";
 import { Toaster } from "react-hot-toast";
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="/planos" element={<PlanosList />} />
             <Route path="/assinatura" element={<AssinaturaStatus />} />
             <Route path="/assinatura/contratar/:planoId" element={<Contratar />} />
+            <Route path="/assinatura/historico-pagamentos" element={<HistoricoPagamentos />} />
             <Route path="/calendar" element={<DisabledRouteGuard path="/calendar"><Calendar /></DisabledRouteGuard>} />
             <Route path="/blank" element={<Blank />} />
 
