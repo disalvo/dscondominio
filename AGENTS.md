@@ -401,7 +401,7 @@ Três features adicionadas em cima da base SaaS:
 
 | Tabela | Propósito | Notas |
 |--------|-----------|-------|
-| `pagamentos` | Registro de cada pagamento recebido | `asaas_payment_id` UNIQUE, soft deletes, vinculado a `condominio_assinatura_id` e `condominio_id` |
+| `pagamentos` | Registro de cada pagamento recebido | `gateway_payment_id` UNIQUE + `gateway` (default `'asaas'`), soft deletes, vinculado a `condominio_assinatura_id` e `condominio_id` |
 | `push_subscriptions` | Inscrições push dos usuários | `usuario_id` indexado, armazena endpoint + chaves VAPID |
 
 ### Endpoints da API (novos)
@@ -418,7 +418,7 @@ Três features adicionadas em cima da base SaaS:
 ### Ajuste Automático de Vencimento
 
 Em `AsaasService::handlePaymentReceived()`:
-1. Cria registro em `pagamentos` (idempotente por `asaas_payment_id`)
+1. Cria registro em `pagamentos` (idempotente por `gateway_payment_id`)
 2. Se `payment.nextDueDate` existe → usa essa data; senão → `proximo_vencimento + 1 mês`
 3. Validação: nova data DEVE ser maior que a atual
 4. `AssinaturaLog` com `duplicado (bool)` e `novo_vencimento`
@@ -472,4 +472,20 @@ Frontend (Vitest):
 - `HistoricoPagamentos.test.tsx` — 1 teste: render sem crash
 
 Total: 71 testes backend (248 assertions), 64 testes frontend (13 files).
+
+## Gateway-Agnostic Payments (Issue #27)
+
+A tabela `pagamentos` foi desacoplada do gateway Asaas para permitir múltiplos provedores de pagamento (Stripe, MercadoPago, etc.):
+
+- **`gateway_payment_id`** (string 100, UNIQUE) — identificador do pagamento no gateway externo. **Substituiu** `asaas_payment_id` (mantido na migration original para histórico; renomeado pela migration `2026_07_29_000001_rename_asaas_payment_id_to_gateway_payment_id.php`).
+- **`gateway`** (string 30, default `'asaas'`) — identifica qual gateway gerou o pagamento. Novas integrações devem setar seu próprio valor (ex: `'stripe'`, `'mercadopago'`).
+- O arquivo `AsaasService.php`, `WebhookAsaasController.php` e rotas `webhooks/asaas` **não foram renomeados** — apenas o schema foi generalizado. O Asaas continua sendo o gateway atual; o campo `gateway = 'asaas'` é setado por padrão.
+
+### Como adicionar um novo gateway
+
+1. Criar novo Service (ex: `StripeService.php`) com método `handlePaymentReceived()` que cria `Pagamento` com `'gateway' => 'stripe'` + o id do pagamento no Stripe em `gateway_payment_id`.
+2. Criar webhook controller separado (ex: `WebhookStripeController.php`) — cada gateway tem seu próprio formato de payload e token.
+3. Reutilizar a mesma tabela `pagamentos` e o mesmo modelo `Pagamento`. Idempotência fica por `gateway_payment_id` (UNIQUE globalmente, então o id do Stripe não pode colidir com o do Asaas — garantido por namespaces diferentes dos provedores).
+4. O histórico (`/condominios/{id}/pagamentos`) e os testes de `PagamentosController` já são gateway-agnósticos.
+
 

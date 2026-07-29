@@ -85,9 +85,10 @@ class PagamentosTest extends TestCase
         Schema::create('pagamentos', function ($table) {
             $table->id();
             $table->unsignedBigInteger('condominio_assinatura_id');
-            $table->string('asaas_payment_id', 100)->unique();
-            $table->index('asaas_payment_id');
+            $table->string('gateway_payment_id', 100)->unique();
+            $table->index('gateway_payment_id');
             $table->unsignedBigInteger('condominio_id');
+            $table->string('gateway', 30)->default('asaas');
             $table->decimal('valor', 10, 2);
             $table->string('forma_pagamento', 20)->default('PIX');
             $table->string('status', 20);
@@ -157,7 +158,8 @@ class PagamentosTest extends TestCase
         Pagamento::create([
             'condominio_assinatura_id' => 1,
             'condominio_id' => 1,
-            'asaas_payment_id' => 'pay_001',
+            'gateway_payment_id' => 'pay_001',
+            'gateway' => 'asaas',
             'valor' => 49.90,
             'forma_pagamento' => 'PIX',
             'status' => 'RECEIVED',
@@ -168,7 +170,8 @@ class PagamentosTest extends TestCase
         Pagamento::create([
             'condominio_assinatura_id' => 1,
             'condominio_id' => 1,
-            'asaas_payment_id' => 'pay_002',
+            'gateway_payment_id' => 'pay_002',
+            'gateway' => 'asaas',
             'valor' => 49.90,
             'forma_pagamento' => 'PIX',
             'status' => 'RECEIVED',
@@ -179,7 +182,8 @@ class PagamentosTest extends TestCase
         Pagamento::create([
             'condominio_assinatura_id' => 1,
             'condominio_id' => 1,
-            'asaas_payment_id' => 'pay_003',
+            'gateway_payment_id' => 'pay_003',
+            'gateway' => 'asaas',
             'valor' => 49.90,
             'forma_pagamento' => 'PIX',
             'status' => 'PENDING',

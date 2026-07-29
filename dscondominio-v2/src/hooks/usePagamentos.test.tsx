@@ -16,7 +16,8 @@ const mockPagamentos: Pagamento[] = [
   {
     id: 1,
     condominio_assinatura_id: 1,
-    asaas_payment_id: "pay_001",
+    gateway_payment_id: "pay_001",
+    gateway: "asaas",
     valor: 49.90,
     forma_pagamento: "PIX",
     status: "RECEIVED",
@@ -28,7 +29,8 @@ const mockPagamentos: Pagamento[] = [
   {
     id: 2,
     condominio_assinatura_id: 1,
-    asaas_payment_id: "pay_002",
+    gateway_payment_id: "pay_002",
+    gateway: "asaas",
     valor: 49.90,
     forma_pagamento: "PIX",
     status: "PENDING",

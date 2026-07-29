@@ -14,7 +14,8 @@ class Pagamento extends Model
     protected $fillable = [
         'condominio_assinatura_id',
         'condominio_id',
-        'asaas_payment_id',
+        'gateway_payment_id',
+        'gateway',
         'valor',
         'forma_pagamento',
         'status',

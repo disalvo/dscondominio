@@ -234,7 +234,7 @@ class AsaasService
         $assinatura->save();
 
         // Idempotência: verificar se pagamento já foi registrado
-        $pagamentoExistente = $paymentId ? Pagamento::where('asaas_payment_id', $paymentId)->first() : null;
+        $pagamentoExistente = $paymentId ? Pagamento::where('gateway_payment_id', $paymentId)->first() : null;
         $duplicado = $pagamentoExistente !== null;
 
         if (!$duplicado && $paymentId) {
@@ -245,7 +245,8 @@ class AsaasService
             Pagamento::create([
                 'condominio_assinatura_id' => $assinatura->id,
                 'condominio_id' => $assinatura->condominio_id,
-                'asaas_payment_id' => $paymentId,
+                'gateway_payment_id' => $paymentId,
+                'gateway' => 'asaas',
                 'valor' => $receivedValue,
                 'forma_pagamento' => $formaPagamento,
                 'status' => 'RECEIVED',
@@ -314,10 +315,11 @@ class AsaasService
                     $status = $statusMap[$p['status']] ?? $p['status'];
 
                     Pagamento::updateOrCreate(
-                        ['asaas_payment_id' => $p['id']],
+                        ['gateway_payment_id' => $p['id']],
                         [
                             'condominio_assinatura_id' => $assinatura->id,
                             'condominio_id' => $assinatura->condominio_id,
+                            'gateway' => 'asaas',
                             'valor' => $p['value'] ?? 0,
                             'forma_pagamento' => $p['billingType'] ?? 'PIX',
                             'status' => $status,
