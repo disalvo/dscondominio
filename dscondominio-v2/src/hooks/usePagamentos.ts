@@ -4,7 +4,8 @@ import api from "../services/api"
 export interface Pagamento {
   id: number
   condominio_assinatura_id: number
-  asaas_payment_id: string
+  gateway_payment_id: string
+  gateway: string
   valor: number
   forma_pagamento: string
   status: string
