@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { useForm, Controller } from "react-hook-form"
-import { ChevronLeftIcon } from "../../icons"
 import PageMeta from "../../components/common/PageMeta"
 import AuthLayout from "./AuthPageLayout"
 import Input from "../../components/form/input/InputField"
@@ -32,7 +31,6 @@ export default function RegisterCondominio() {
     handleSubmit,
     watch,
     setError,
-    clearErrors,
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
@@ -132,19 +130,26 @@ export default function RegisterCondominio() {
         description="Crie seu condomínio e comece a gerenciar seus moradores"
       />
       <AuthLayout>
-        <div className="flex flex-col flex-1">
-          <div className="w-full max-w-md pt-10 mx-auto">
-            <Link
-              to="/signin"
-              className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-            >
-              <ChevronLeftIcon className="size-5" />
-              Voltar para login
-            </Link>
-          </div>
-
-          <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
-            <div className="mb-8">
+        <div className="flex flex-col flex-1 overflow-y-auto">
+          <div className="flex flex-col flex-1 w-full max-w-md mx-auto">
+            <div className="my-auto py-8">
+              <div className="mb-8">
+              <Link to="/" className="flex justify-center mb-4">
+                <img
+                  className="dark:hidden"
+                  src="/images/logo/logo-light.png"
+                  alt="DSCondominio"
+                  width={300}
+                  height={40}
+                />
+                <img
+                  className="hidden dark:block"
+                  src="/images/logo/logo-dark.png"
+                  alt="DSCondominio"
+                  width={300}
+                  height={40}
+                />
+              </Link>
               <h1 className="mb-2 font-bold text-gray-800 text-title-md dark:text-white/90">
                 Criar Novo Condomínio
               </h1>
@@ -390,13 +395,13 @@ export default function RegisterCondominio() {
                 <Button
                   className="w-full"
                   size="sm"
-                  type="submit"
                   disabled={registerLoading}
                 >
                   {registerLoading ? "Criando..." : "Criar Condomínio e Gerar Link de Convite"}
                 </Button>
               </div>
             </form>
+            </div>
           </div>
         </div>
       </AuthLayout>
