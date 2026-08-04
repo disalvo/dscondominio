@@ -12,6 +12,7 @@ export interface CepAddress {
   gia: string
   ddd: string
   siafi: string
+  erro?: boolean
 }
 
 export interface Address {
