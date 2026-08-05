@@ -1,5 +1,5 @@
 # Dockerfile for Node.js React App (Development mode)
-FROM node:20-alpine
+FROM node:22-alpine
 
 # Set working directory
 WORKDIR /app

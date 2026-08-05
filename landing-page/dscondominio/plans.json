@@ -1,0 +1,130 @@
+{
+  "pt": [
+    {
+      "id": "gratuito",
+      "emoji": "🥉",
+      "name": "Gratuito",
+      "price": "R$ 0,00",
+      "period": "",
+      "featured": false,
+      "action": "register",
+      "features": [
+        "Até 15 unidades (apartamentos/casas)",
+        "Até 100 MB de armazenamento de documentos",
+        "Até 15 reservas por mês no condomínio"
+      ],
+      "cta": "Começar grátis"
+    },
+    {
+      "id": "essencial",
+      "emoji": "🥈",
+      "name": "Essencial",
+      "price": "R$ 49,90",
+      "period": "/mês",
+      "featured": true,
+      "action": "register",
+      "features": [
+        "Até 50 unidades (apartamentos/casas)",
+        "Até 1 GB de armazenamento de documentos",
+        "Até 50 reservas por mês no condomínio",
+        "Bloqueio de período configurável (datas específicas)"
+      ],
+      "cta": "Começar"
+    },
+    {
+      "id": "premium",
+      "emoji": "🥇",
+      "name": "Premium",
+      "price": "R$ 99,90",
+      "period": "/mês",
+      "featured": false,
+      "action": "register",
+      "features": [
+        "Até 200 unidades (apartamentos/casas)",
+        "Até 3 GB de armazenamento de documentos",
+        "Reservas ilimitadas",
+        "Regras avançadas de reserva (por horário e bloqueios customizados)"
+      ],
+      "cta": "Começar"
+    },
+    {
+      "id": "administradora",
+      "emoji": "🏢",
+      "name": "Administradora",
+      "price": "Sob consulta",
+      "period": "",
+      "featured": false,
+      "action": "contact",
+      "note": "Gerencia mais de 1 condomínio? Nos contacte para montar um cenário personalizado.",
+      "features": [
+        "Para quem gere mais de 1 condomínio",
+        "Cenário personalizado multi-condomínio"
+      ],
+      "cta": "Fale com a gente"
+    }
+  ],
+  "en": [
+    {
+      "id": "gratuito",
+      "emoji": "🥉",
+      "name": "Free",
+      "price": "$0.00",
+      "period": "",
+      "featured": false,
+      "action": "register",
+      "features": [
+        "Up to 15 units (apartments/houses)",
+        "Up to 100 MB document storage",
+        "Up to 15 bookings per month"
+      ],
+      "cta": "Get started free"
+    },
+    {
+      "id": "essencial",
+      "emoji": "🥈",
+      "name": "Essential",
+      "price": "$49.90",
+      "period": "/mo",
+      "featured": true,
+      "action": "register",
+      "features": [
+        "Up to 50 units (apartments/houses)",
+        "Up to 1 GB document storage",
+        "Up to 50 bookings per month",
+        "Configurable period block (specific dates)"
+      ],
+      "cta": "Start"
+    },
+    {
+      "id": "premium",
+      "emoji": "🥇",
+      "name": "Premium",
+      "price": "$99.90",
+      "period": "/mo",
+      "featured": false,
+      "action": "register",
+      "features": [
+        "Up to 200 units (apartments/houses)",
+        "Up to 3 GB document storage",
+        "Unlimited bookings",
+        "Advanced booking rules (by time and custom blocks)"
+      ],
+      "cta": "Start"
+    },
+    {
+      "id": "administradora",
+      "emoji": "🏢",
+      "name": "Manager",
+      "price": "Custom",
+      "period": "",
+      "featured": false,
+      "action": "contact",
+      "note": "Manage more than 1 condominium? Contact us to build a custom scenario.",
+      "features": [
+        "For those managing more than 1 condominium",
+        "Custom multi-condominium scenario"
+      ],
+      "cta": "Contact us"
+    }
+  ]
+}

@@ -83,7 +83,6 @@ export interface CondominioInfo {
 export default function useRegister() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
   // Registrar novo condomínio (Síndico)
   const registerCondominio = async (
     data: RegisterCondominioData

@@ -11,3 +11,4 @@ Artisan::command('inspire', function () {
 Schedule::command('assinaturas:sincronizar')->hourly();
 Schedule::command('assinaturas:trial-expire')->daily();
 Schedule::command('assinaturas:inadimplencia')->daily();
+Schedule::command('assinaturas:notificar-vencimento')->dailyAt('08:00');

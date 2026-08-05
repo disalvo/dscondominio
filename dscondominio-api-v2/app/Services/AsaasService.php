@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AssinaturaLog;
 use App\Models\CondominioAssinatura;
+use App\Models\Pagamento;
 use App\Models\Plano;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -232,6 +233,42 @@ class AsaasService
         $assinatura->last_webhook_at = Carbon::now();
         $assinatura->save();
 
+        // Idempotência: verificar se pagamento já foi registrado
+        $pagamentoExistente = $paymentId ? Pagamento::where('gateway_payment_id', $paymentId)->first() : null;
+        $duplicado = $pagamentoExistente !== null;
+
+        if (!$duplicado && $paymentId) {
+            $vencimento = $payload['payment']['dueDate'] ?? $assinatura->proximo_vencimento?->format('Y-m-d') ?? now()->format('Y-m-d');
+            $dataPagamento = $payload['payment']['clientPaymentDate'] ?? now()->toDateTimeString();
+            $formaPagamento = $payload['payment']['billingType'] ?? 'PIX';
+
+            Pagamento::create([
+                'condominio_assinatura_id' => $assinatura->id,
+                'condominio_id' => $assinatura->condominio_id,
+                'gateway_payment_id' => $paymentId,
+                'gateway' => 'asaas',
+                'valor' => $receivedValue,
+                'forma_pagamento' => $formaPagamento,
+                'status' => 'RECEIVED',
+                'vencimento' => $vencimento,
+                'data_pagamento' => $dataPagamento,
+                'description' => $payload['payment']['description'] ?? null,
+            ]);
+
+            // Ajuste Automático da Data de Vencimento
+            $nextDueDate = $payload['payment']['nextDueDate'] ?? null;
+            if ($nextDueDate) {
+                $novaData = Carbon::parse($nextDueDate);
+            } else {
+                $novaData = Carbon::parse($assinatura->proximo_vencimento ?? now())->addMonth();
+            }
+
+            if ($novaData->greaterThan(Carbon::parse($assinatura->proximo_vencimento ?? now()->subDay()))) {
+                $assinatura->proximo_vencimento = $novaData;
+                $assinatura->save();
+            }
+        }
+
         AssinaturaLog::create([
             'condominio_assinatura_id' => $assinatura->id,
             'acao' => 'pagamento_recebido_' . $newStatus,
@@ -239,12 +276,64 @@ class AsaasService
                 'valor_recebido' => $receivedValue,
                 'valor_esperado' => $expectedValue,
                 'payment_id' => $paymentId,
+                'duplicado' => $duplicado,
+                'novo_vencimento' => $assinatura->proximo_vencimento?->format('Y-m-d'),
             ],
             'origem' => 'webhook',
             'created_at' => Carbon::now(),
         ]);
 
         Cache::forget("condominio:{$assinatura->condominio_id}:limits");
+    }
+
+    public function sincronizarPagamentos(): void
+    {
+        $assinaturas = CondominioAssinatura::whereNotNull('asaas_subscription_id')->get();
+
+        foreach ($assinaturas as $assinatura) {
+            $offset = 0;
+            $limit = 100;
+
+            do {
+                $response = $this->client()->get('/v3/payments', [
+                    'subscription' => $assinatura->asaas_subscription_id,
+                    'offset' => $offset,
+                    'limit' => $limit,
+                ]);
+
+                $payments = $response->json('data', []);
+
+                foreach ($payments as $p) {
+                    $statusMap = [
+                        'RECEIVED' => 'RECEIVED',
+                        'PENDING' => 'PENDING',
+                        'OVERDUE' => 'OVERDUE',
+                        'REFUNDED' => 'REFUNDED',
+                        'CONFIRMED' => 'RECEIVED',
+                    ];
+
+                    $status = $statusMap[$p['status']] ?? $p['status'];
+
+                    Pagamento::updateOrCreate(
+                        ['gateway_payment_id' => $p['id']],
+                        [
+                            'condominio_assinatura_id' => $assinatura->id,
+                            'condominio_id' => $assinatura->condominio_id,
+                            'gateway' => 'asaas',
+                            'valor' => $p['value'] ?? 0,
+                            'forma_pagamento' => $p['billingType'] ?? 'PIX',
+                            'status' => $status,
+                            'vencimento' => $p['dueDate'] ?? $assinatura->proximo_vencimento,
+                            'data_pagamento' => $p['clientPaymentDate'] ?? $p['paymentDate'] ?? null,
+                            'description' => $p['description'] ?? null,
+                        ]
+                    );
+                }
+
+                $offset += $limit;
+                $hasMore = count($payments) >= $limit;
+            } while ($hasMore);
+        }
     }
 
     protected function handlePaymentOverdue(array $payload, ?string $subscriptionId, ?string $paymentId, array $sanitizedPayload): void

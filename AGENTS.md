@@ -383,4 +383,109 @@ Total: 10 test files, 57 tests passando (incluindo existentes).
 
 - "Planos" (`/planos`) — Admin (A) e Síndico (S)
 - "Assinatura" (`/assinatura`) — Admin (A) e Síndico (S)
+- "Histórico de Pagamentos" (`/assinatura/historico-pagamentos`) — Admin (A) e Síndico (S)
+
+---
+
+## Issue #25: Histórico de Pagamentos + Notificação de Vencimento + Ajuste Automático
+
+### Visão Geral
+
+Três features adicionadas em cima da base SaaS:
+
+1. **Histórico de Pagamentos** — tabela `pagamentos`, endpoint `GET /api/v1/condominios/{id}/pagamentos`, tela `/assinatura/historico-pagamentos`
+2. **Notificações de Vencimento Antecipado** — cron `assinaturas:notificar-vencimento`, push notifications via Web Push API, tabela `push_subscriptions`, endpoint `POST /api/v1/push/subscribe`
+3. **Ajuste Automático da Data de Vencimento** — ao receber webhook `PAYMENT_RECEIVED`, atualizar `condominio_assinaturas.proximo_vencimento` para o próximo ciclo
+
+### Modelagem de Dados (novas tabelas)
+
+| Tabela | Propósito | Notas |
+|--------|-----------|-------|
+| `pagamentos` | Registro de cada pagamento recebido | `gateway_payment_id` UNIQUE + `gateway` (default `'asaas'`), soft deletes, vinculado a `condominio_assinatura_id` e `condominio_id` |
+| `push_subscriptions` | Inscrições push dos usuários | `usuario_id` indexado, armazena endpoint + chaves VAPID |
+
+### Endpoints da API (novos)
+
+| Método | Rota | Controller | Auth |
+|--------|------|------------|------|
+| GET | `/api/v1/condominios/{id}/pagamentos` | `PagamentosController@index` | `auth:api` (apenas A/S do mesmo condomínio) |
+| POST | `/api/v1/push/subscribe` | `PushSubscriptionController@store` | `auth:api` |
+
+### Command
+
+- `assinaturas:notificar-vencimento` — roda diariamente às 08:00. Busca assinaturas ativas com `proximo_vencimento = hoje + N dias` (config `ASAAS_DIAS_ANTES_VENCIMENTO`, default 5). Envia push notification para síndicos/admins com `email_reservas=true`. Idempotente: não reenvia se já enviou hoje.
+
+### Ajuste Automático de Vencimento
+
+Em `AsaasService::handlePaymentReceived()`:
+1. Cria registro em `pagamentos` (idempotente por `gateway_payment_id`)
+2. Se `payment.nextDueDate` existe → usa essa data; senão → `proximo_vencimento + 1 mês`
+3. Validação: nova data DEVE ser maior que a atual
+4. `AssinaturaLog` com `duplicado (bool)` e `novo_vencimento`
+
+### Dependência Composer
+
+- `minishlink/web-push` — necessário para Web Push API (instalar com `composer require minishlink/web-push`)
+
+### Config (.env)
+
+```
+ASAAS_DIAS_ANTES_VENCIMENTO=5
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:admin@dscondominio.com.br
+```
+
+### Pattern de Permissão Server-Side (PagamentosController)
+
+- Perfil `A` (Admin) vê pagamentos de qualquer condomínio
+- Perfil `S` (Síndico) vê apenas do próprio condomínio
+- Perfil `M/Z/P` recebe 403
+
+### Service Worker
+
+`public/sw.js` — arquivo estático (sem bundling). Listeners:
+- `push`: exibe notificação com título, corpo, ícone
+- `notificationclick`: fecha notificação e abre URL
+
+Registrado em `main.tsx` apenas em produção (`import.meta.env.PROD`).
+
+### Frontend (novos arquivos)
+
+| Arquivo | Tipo | Propósito |
+|---------|------|-----------|
+| `src/hooks/usePagamentos.ts` | Hook | Fetch pagamentos, filtros (status/data), paginação, total pago |
+| `src/components/pagamentos/PagamentosView.tsx` | View | Tabela + cards mobile, filtros, paginação, loading/error/empty |
+| `src/pages/Assinatura/HistoricoPagamentos.tsx` | Page | Orchestrator: auth store → hook → view |
+
+### Testes (novos)
+
+Backend (PHPUnit):
+- `PagamentosTest.php` — 6 testes: lista paginada, permissão 403, 404, 401, filtro status, soma total
+- `NotificarVencimentoTest.php` — 4 testes: envia, email_reservas false, duplicata, cancelada
+- `PushSubscriptionTest.php` — 3 testes: 200, 401, 422
+- `WebhookAsaasTest.php` — +4 testes: cria pagamento, nextDueDate, duplicado, inadimplente→ativo
+
+Frontend (Vitest):
+- `usePagamentos.test.tsx` — 2 testes: sucesso, erro
+- `PagamentosView.test.tsx` — 4 testes: render status, empty, loading, error
+- `HistoricoPagamentos.test.tsx` — 1 teste: render sem crash
+
+Total: 71 testes backend (248 assertions), 64 testes frontend (13 files).
+
+## Gateway-Agnostic Payments (Issue #27)
+
+A tabela `pagamentos` foi desacoplada do gateway Asaas para permitir múltiplos provedores de pagamento (Stripe, MercadoPago, etc.):
+
+- **`gateway_payment_id`** (string 100, UNIQUE) — identificador do pagamento no gateway externo. **Substituiu** `asaas_payment_id` (mantido na migration original para histórico; renomeado pela migration `2026_07_29_000001_rename_asaas_payment_id_to_gateway_payment_id.php`).
+- **`gateway`** (string 30, default `'asaas'`) — identifica qual gateway gerou o pagamento. Novas integrações devem setar seu próprio valor (ex: `'stripe'`, `'mercadopago'`).
+- O arquivo `AsaasService.php`, `WebhookAsaasController.php` e rotas `webhooks/asaas` **não foram renomeados** — apenas o schema foi generalizado. O Asaas continua sendo o gateway atual; o campo `gateway = 'asaas'` é setado por padrão.
+
+### Como adicionar um novo gateway
+
+1. Criar novo Service (ex: `StripeService.php`) com método `handlePaymentReceived()` que cria `Pagamento` com `'gateway' => 'stripe'` + o id do pagamento no Stripe em `gateway_payment_id`.
+2. Criar webhook controller separado (ex: `WebhookStripeController.php`) — cada gateway tem seu próprio formato de payload e token.
+3. Reutilizar a mesma tabela `pagamentos` e o mesmo modelo `Pagamento`. Idempotência fica por `gateway_payment_id` (UNIQUE globalmente, então o id do Stripe não pode colidir com o do Asaas — garantido por namespaces diferentes dos provedores).
+4. O histórico (`/condominios/{id}/pagamentos`) e os testes de `PagamentosController` já são gateway-agnósticos.
+
 

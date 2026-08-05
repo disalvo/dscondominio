@@ -239,7 +239,7 @@ const AppSidebar: React.FC = () => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div
-        className={`py-8 flex ${
+        className={`py-8 px-3 flex ${
           !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
         }`}
       >
@@ -247,27 +247,37 @@ const AppSidebar: React.FC = () => {
           {isExpanded || isHovered || isMobileOpen ? (
             <>
               <img
-                className="dark:hidden"
-                src="/images/logo/logo.svg"
+                className="dark:hidden max-w-full"
+                src="/images/logo/logo-light.png"
                 alt="Logo"
-                width={150}
+                width={250}
                 height={40}
               />
               <img
-                className="hidden dark:block"
-                src="/images/logo/logo-dark.svg"
+                className="hidden dark:block max-w-full"
+                src="/images/logo/logo-dark.png"
                 alt="Logo"
-                width={150}
+                width={250}
                 height={40}
               />
             </>
           ) : (
-            <img
-              src="/images/logo/logo-icon.svg"
-              alt="Logo"
-              width={32}
-              height={32}
-            />
+            <>
+              <img
+                className="dark:hidden"
+                src="/images/logo/logo-icon.png"
+                alt="Logo"
+                width={32}
+                height={32}
+              />
+              <img
+                className="hidden dark:block"
+                src="/images/logo/logo-icon-dark.png"
+                alt="Logo"
+                width={32}
+                height={32}
+              />
+            </>
           )}
         </Link>
       </div>
