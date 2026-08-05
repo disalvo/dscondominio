@@ -211,6 +211,6 @@ jobs:
             # Health check
             echo "✅ Verifying deployment..."
             sleep 10
-            curl -f http://localhost/health || echo "Health check endpoint not configured"
+            curl -f http://127.0.0.1:8081/health || echo "Health check endpoint not configured"
 
             echo "🎉 Deployment completed successfully!"

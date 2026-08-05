@@ -87,10 +87,10 @@ else
     HEALTHY=false
 fi
 
-if curl -f -s http://localhost/health > /dev/null 2>&1; then
-    success "Nginx: Healthy"
+if curl -f -s http://127.0.0.1:8081/health > /dev/null 2>&1; then
+    success "Nginx Gateway: Healthy"
 else
-    warn "Nginx health check failed (endpoint may not exist yet)"
+    warn "Nginx gateway health check failed (containers may still be starting)"
 fi
 
 # Cleanup old images
