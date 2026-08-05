@@ -61,7 +61,7 @@ export default function ForgotPasswordForm() {
         </div>
 
         <div>
-          <Button className="w-full" size="sm" disabled={isSubmitting}>
+          <Button className="w-full" size="sm" disabled={isSubmitting} type="submit">
             {isSubmitting ? "Enviando..." : "Enviar link de redefinição"}
           </Button>
         </div>
