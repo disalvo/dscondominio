@@ -45,7 +45,7 @@ git pull origin main
 
 # Login to GHCR
 log "Logging into GitHub Container Registry..."
-echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_USERNAME" --password-stdin
 
 # Pull latest images
 log "Pulling latest Docker images..."

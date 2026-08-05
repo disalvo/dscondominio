@@ -30,8 +30,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ vars.GH_USERNAME }}
+          password: ${{ secrets.GH_TOKEN }}
 
       - name: Extract metadata for Backend
         id: meta-backend
@@ -88,45 +88,45 @@ jobs:
       - name: Deploy to Oracle Cloud via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.ORACLE_HOST }}
-          username: ${{ secrets.ORACLE_USER }}
-          key: ${{ secrets.ORACLE_SSH_KEY }}
-          port: ${{ secrets.ORACLE_PORT || 22 }}
+          host: ${{ vars.ORACLE_CLOUD_IP }}
+          username: ${{ vars.ORACLE_CLOUD_USER }}
+          key: ${{ secrets.ORACLE_CLOUD_PRIVATE_KEY }}
+          port: ${{ vars.ORACLE_CLOUD_PORT || 22 }}
           script_stop: true
           script: |
             set -e
             echo "🚀 Starting deployment on Oracle Cloud..."
-            
+
             # Navigate to project directory
             cd /opt/dscondominio
-            
+
             # Pull latest docker-compose.prod.yml and deploy script
             git fetch origin
             git checkout main
             git pull origin main
-            
+
             # Login to GHCR
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            
+            echo "${{ secrets.GH_TOKEN }}" | docker login ghcr.io -u ${{ vars.GH_USERNAME }} --password-stdin
+
             # Pull new images
             echo "📦 Pulling new Docker images..."
             docker compose -f docker-compose.prod.yml pull
-            
+
             # Run database migrations (backend)
             echo "🗄️ Running database migrations..."
             docker compose -f docker-compose.prod.yml run --rm backend php artisan migrate --force
-            
+
             # Restart services with new images
             echo "🔄 Restarting services..."
             docker compose -f docker-compose.prod.yml up -d --remove-orphans
-            
+
             # Clean up old images
             echo "🧹 Cleaning up old images..."
             docker image prune -f
-            
+
             # Verify deployment
             echo "✅ Verifying deployment..."
             sleep 5
             curl -f http://localhost/health || echo "Health check endpoint not configured"
-            
+
             echo "🎉 Deployment completed successfully!"
