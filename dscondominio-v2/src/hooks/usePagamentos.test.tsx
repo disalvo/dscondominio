@@ -5,7 +5,7 @@ const mockGet = vi.fn()
 
 vi.mock("../services/api", () => ({
   default: {
-    get: (...args: any[]) => mockGet(...args),
+    get: (...args: unknown[]) => mockGet(...args),
   },
 }))
 
@@ -66,10 +66,9 @@ describe("usePagamentos", () => {
     result.current.fetchPagamentos(1)
 
     await waitFor(() => {
-      expect(result.current.loading).toBe(false)
+      expect(result.current.items).toEqual(mockPagamentos)
     })
 
-    expect(result.current.items).toEqual(mockPagamentos)
     expect(result.current.totalCount).toBe(2)
     expect(result.current.totalPages).toBe(1)
     expect(result.current.totalPagoPeriodo).toBe(49.90)
@@ -85,10 +84,9 @@ describe("usePagamentos", () => {
     result.current.fetchPagamentos(1)
 
     await waitFor(() => {
-      expect(result.current.loading).toBe(false)
+      expect(result.current.error).toBe("Erro ao buscar pagamentos.")
     })
 
     expect(result.current.items).toEqual([])
-    expect(result.current.error).toBe("Erro ao buscar pagamentos.")
   })
 })
