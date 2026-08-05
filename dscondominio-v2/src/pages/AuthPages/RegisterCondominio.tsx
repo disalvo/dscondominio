@@ -32,7 +32,6 @@ export default function RegisterCondominio() {
     handleSubmit,
     watch,
     setError,
-    clearErrors,
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {

@@ -76,6 +76,7 @@ describe("useRegister", () => {
           uf: "SP",
         },
         email_sindico: "sindico@test.com",
+        expires_at: "2026-08-15T23:59:59Z",
       },
     }
     mockGet.mockResolvedValueOnce({ data: mockResponse })

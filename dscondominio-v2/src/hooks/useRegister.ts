@@ -1,6 +1,5 @@
 import { useState } from "react"
 import api from "../services/api"
-import { useNavigate } from "react-router"
 
 // Types para os endpoints de registro
 export interface RegisterCondominioData {
@@ -84,7 +83,6 @@ export interface CondominioInfo {
 export default function useRegister() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const navigate = useNavigate()
 
   // Registrar novo condomínio (Síndico)
   const registerCondominio = async (

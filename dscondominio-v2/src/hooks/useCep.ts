@@ -12,6 +12,7 @@ export interface CepAddress {
   gia: string
   ddd: string
   siafi: string
+  erro?: boolean
 }
 
 export interface Address {
@@ -39,7 +40,9 @@ export default function useCep() {
 
     try {
       // Usar ViaCEP (API pública)
-      const response = await api.get<CepAddress>(`https://viacep.com.br/ws/${cleanCep}/json/`)
+      const response = await api.get<CepAddress>(`https://viacep.com.br/ws/${cleanCep}/json/`, {
+        baseURL: '', // Override baseURL for external API
+      })
       
       if (response.data.erro) {
         setError("CEP não encontrado")

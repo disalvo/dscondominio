@@ -21,7 +21,6 @@ export default function UsersList() {
     paginated,
     setPage,
     handleSearchChange,
-    refetch,
     updateUsuario,
     deleteUsuario,
     tornarSindico,

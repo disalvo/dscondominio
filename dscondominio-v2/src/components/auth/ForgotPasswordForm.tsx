@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { Link } from "react-router";
-import { ChevronLeftIcon, MailIcon } from "../../icons";
+import { MailIcon } from "../../icons";
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import Button from "../ui/button/Button";
@@ -15,8 +14,6 @@ export default function ForgotPasswordForm() {
     success,
     handleSubmit,
   } = useForgotPassword();
-
-  const [showEmail, setShowEmail] = useState(true);
 
   if (success) {
     return (
@@ -58,7 +55,7 @@ export default function ForgotPasswordForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            disabled={isSubmitting || !showEmail}
+            disabled={isSubmitting}
             autoComplete="email"
           />
         </div>
