@@ -36,6 +36,7 @@ help:
 	@printf "  $(C_BOLD)make android.sync$(C_RESET)   Sync to Android\n"
 	@printf "  $(C_BOLD)make android.build$(C_RESET)  Build Android app\n"
 	@printf "  $(C_BOLD)make android.open$(C_RESET)   Open Android in Studio\n"
+	@printf "  $(C_BOLD)make build.mobile$(C_RESET)   Build Android + iOS\n"
 
 up:
 	@printf "$(C_GREEN)🚀 Starting containers...$(C_RESET)\n"
@@ -99,14 +100,18 @@ ios.sync:
 	docker compose exec -w /app frontend npx cap sync ios
 	@printf "$(CYAN)📱 iOS project synced! Open with: make ios.open$(C_RESET)\n"
 
+bump:
+	@printf "$(C_BLUE)🔢 Bumping version...$(C_RESET)\n"
+	docker compose exec -w /app frontend npm run bump
+
 ios.build:
 	@printf "$(C_YELLOW)🔨 Building iOS app...$(C_RESET)\n"
 	@printf "$(C_BLUE)📦 Step 1: Building web app...$(C_RESET)\n"
 	docker compose exec frontend npm run build
 	@printf "$(C_BLUE)🔄 Step 2: Syncing to iOS...$(C_RESET)\n"
 	docker compose exec -w /app frontend npx cap sync ios
-	@printf "$(C_BLUE)🏗️  Step 3: Building Xcode project...$(C_RESET)\n"
-	cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -destination generic/platform=iOS -configuration Release build
+	@printf "$(C_BLUE)🏗️  Step 3: Building iOS...$(C_RESET)\n"
+	cd dscondominio-v2 && npx cap build ios
 	@printf "$(C_GREEN)✅ iOS build complete!$(C_RESET)\n"
 
 ios.open:
@@ -124,13 +129,26 @@ android.build:
 	docker compose exec frontend npm run build
 	@printf "$(C_BLUE)🔄 Step 2: Syncing to Android...$(C_RESET)\n"
 	docker compose exec -w /app frontend npx cap sync android
-	@printf "$(C_BLUE)🏗️  Step 3: Building Android project...$(C_RESET)\n"
-	cd android && ./gradlew assembleRelease
-	@printf "$(C_GREEN)✅ Android build complete! APK at android/app/build/outputs/apk/release/$(C_RESET)\n"
+	@printf "$(C_BLUE)🏗️  Step 3: Building Android (signed AAB)...$(C_RESET)\n"
+	cd dscondominio-v2 && npx cap sync android && cd android && { [ -f keystore.env ] && set -a && . ./keystore.env && set +a; } && JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./gradlew bundleRelease
+	@printf "$(C_GREEN)✅ Android build complete! AAB at dscondominio-v2/android/app/build/outputs/bundle/release/$(C_RESET)\n"
 
 android.open:
 	@printf "$(C_BLUE)🤖 Opening Android project in Android Studio...$(C_RESET)\n"
 	docker compose exec -w /app frontend npx cap open android
+
+build.mobile:
+	@printf "$(C_YELLOW)🔨 Building Android + iOS...$(C_RESET)\n"
+	make bump
+	@printf "$(C_BLUE)📦 Building web app...$(C_RESET)\n"
+	docker compose exec frontend npm run build
+	@printf "$(C_BLUE)🔄 Syncing to native platforms...$(C_RESET)\n"
+	docker compose exec -w /app frontend npx cap sync
+	@printf "$(C_BLUE)🏗️  Building Android (signed AAB)...$(C_RESET)\n"
+	cd dscondominio-v2 && npx cap sync android && cd android && { [ -f keystore.env ] && set -a && . ./keystore.env && set +a; } && JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./gradlew bundleRelease
+	@printf "$(C_BLUE)🏗️  Building iOS...$(C_RESET)\n"
+	cd dscondominio-v2 && npx cap build ios
+	@printf "$(C_GREEN)✅ Build complete!$(C_RESET)\n"
 
 %:
 	@:

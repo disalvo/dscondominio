@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DSCondominio — Gestão de condomínios simples</title>
-  <meta name="description" content="DSCondominio: a gestão do seu condomínio simples e em um só lugar. Boletos, avisos, reservas, documentos e muito mais." />
+  <title>disalvoIT — Desenvolvimento de software sob encomenda</title>
+  <meta name="description" content="disalvoIT: sistemas web, aplicativos mobile, e-commerce, manutenção e consultoria. Software sob encomenda com agilidade, preço justo e confiabilidade." />
   <link rel="icon" type="image/svg+xml" href="assets/logo-icon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -19,13 +19,12 @@
   <!-- Nav -->
   <header class="sticky top-0 z-50 backdrop-blur bg-white/70 dark:bg-gray-900/70 border-b border-gray-100 dark:border-gray-800">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-2">
-        <img src="assets/logo.svg" alt="DSCondominio" class="h-12 dark:hidden" />
-        <img src="assets/logo-dark.svg" alt="DSCondominio" class="h-12 hidden dark:block" />
-      </a>
+      <a href="#" class="text-xl font-extrabold tracking-tight">disalvo<span class="text-blue-600">IT</span></a>
       <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
-        <a href="#features" class="hover:text-blue-600" data-i18n="nav.features">Funcionalidades</a>
-        <a href="#pricing" class="hover:text-blue-600" data-i18n="nav.pricing">Planos</a>
+        <a href="#services" class="hover:text-blue-600" data-i18n="nav.services">Serviços</a>
+        <a href="dscondominio/" class="hover:text-blue-600">DSCondominio</a>
+        <a href="#process" class="hover:text-blue-600" data-i18n="nav.process">Como trabalhamos</a>
+        <a href="#about" class="hover:text-blue-600" data-i18n="nav.about">Quem somos</a>
       </nav>
       <div class="flex items-center gap-2">
         <div class="flex items-center rounded-full bg-gray-100 dark:bg-gray-800 p-0.5 text-xs font-semibold">
@@ -35,8 +34,7 @@
         <button id="theme-toggle" class="w-9 h-9 grid place-items-center rounded-full bg-gray-100 dark:bg-gray-800" aria-label="Toggle theme">
           <span class="dark:hidden">🌙</span><span class="hidden dark:inline">☀️</span>
         </button>
-        <a href="#" id="nav-login" class="hidden sm:inline-flex px-3 py-1.5 text-sm font-medium hover:text-blue-600" data-i18n="nav.login">Acessar</a>
-        <a href="#" id="nav-start" class="inline-flex px-4 py-1.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-full" data-i18n="nav.start">Começar grátis</a>
+        <a href="#contact" class="inline-flex px-4 py-1.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-full" data-i18n="nav.contact">Fale conosco</a>
       </div>
     </div>
   </header>
@@ -44,57 +42,73 @@
   <!-- Hero -->
   <section class="relative overflow-hidden">
     <div class="max-w-6xl mx-auto px-4 pt-20 pb-16 text-center">
-      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-sm font-medium" data-i18n="hero.badge">Gestão condominial completa</span>
-      <h1 class="mt-6 text-4xl sm:text-5xl font-extrabold tracking-tight" data-i18n="hero.title">A gestão do seu condomínio, simples e em um só lugar</h1>
-      <p class="mt-5 max-w-2xl mx-auto text-lg text-gray-500 dark:text-gray-400" data-i18n="hero.subtitle">Boletos, avisos, reservas, documentos e transparência financeira — para síndicos, administradores e moradores.</p>
+      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-sm font-medium" data-i18n="hero.badge">Desenvolvimento de software sob encomenda</span>
+      <h1 class="mt-6 text-4xl sm:text-5xl font-extrabold tracking-tight">
+        <span data-i18n="hero.titleLead">O software que a sua empresa precisa, com</span>
+        <span id="rotator" class="text-blue-600">agilidade</span>
+      </h1>
+      <p class="mt-5 max-w-2xl mx-auto text-lg text-gray-500 dark:text-gray-400" data-i18n="hero.subtitle">Sistemas web, aplicativos mobile, e-commerce, manutenção e consultoria. Do primeiro rascunho ao sistema em produção.</p>
       <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-        <a href="#" id="hero-start" class="px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold" data-i18n="hero.ctaPrimary">Comece grátis</a>
-        <a href="#" id="hero-login" class="px-6 py-3 rounded-full border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 font-semibold" data-i18n="hero.ctaSecondary">Acessar minha conta</a>
+        <a href="#contact" class="px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold" data-i18n="hero.ctaPrimary">Solicitar orçamento</a>
+        <a href="dscondominio/" class="px-6 py-3 rounded-full border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 font-semibold" data-i18n="hero.ctaSecondary">Conheça o DSCondominio</a>
       </div>
     </div>
   </section>
 
-  <!-- Features -->
-  <section id="features" class="max-w-6xl mx-auto px-4 py-16">
+  <!-- Services -->
+  <section id="services" class="max-w-6xl mx-auto px-4 py-16">
     <div class="text-center max-w-2xl mx-auto">
-      <h2 class="text-3xl font-bold" data-i18n="features.title">Tudo o que o condomínio precisa</h2>
-      <p class="mt-3 text-gray-500 dark:text-gray-400" data-i18n="features.subtitle">Funcionalidades pensadas para o dia a dia de quem mora e de quem gere.</p>
+      <h2 class="text-3xl font-bold" data-i18n="services.title">O que fazemos</h2>
+      <p class="mt-3 text-gray-500 dark:text-gray-400" data-i18n="services.subtitle">Projeto novo ou sistema legado — assumimos as duas pontas.</p>
     </div>
-    <div id="feature-grid" class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <div id="service-grid" class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </section>
 
-  <!-- Pricing -->
-  <section id="pricing" class="max-w-6xl mx-auto px-4 py-16">
+  <!-- Process -->
+  <section id="process" class="max-w-6xl mx-auto px-4 py-16">
     <div class="text-center max-w-2xl mx-auto">
-      <h2 class="text-3xl font-bold" data-i18n="pricing.title">Planos para cada etapa</h2>
-      <p class="mt-3 text-gray-500 dark:text-gray-400" data-i18n="pricing.subtitle">Comece de graça. Evolua quando o seu condomínio precisar.</p>
+      <h2 class="text-3xl font-bold" data-i18n="process.title">Como trabalhamos</h2>
+      <p class="mt-3 text-gray-500 dark:text-gray-400" data-i18n="process.subtitle">Escopo claro, prazo combinado e comunicação direta com quem escreve o código.</p>
     </div>
-    <div id="plan-grid" class="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    <div id="process-grid" class="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
   </section>
 
-  <!-- Final CTA -->
-  <section class="max-w-6xl mx-auto px-4 py-16">
+  <!-- About -->
+  <section id="about" class="max-w-6xl mx-auto px-4 py-16">
+    <div class="rounded-3xl bg-gray-50 dark:bg-gray-800/30 px-8 py-12">
+      <div class="max-w-3xl mx-auto text-center">
+        <h2 class="text-3xl font-bold" data-i18n="about.title">Quem somos</h2>
+        <p class="mt-4 text-gray-500 dark:text-gray-400" data-i18n="about.body">A disalvoIT é uma casa de desenvolvimento enxuta: times pequenos, contato direto com o desenvolvedor e entrega contínua. Sem camadas de intermediários e sem surpresa no orçamento.</p>
+      </div>
+      <div id="values-grid" class="mt-10 grid sm:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="max-w-6xl mx-auto px-4 py-16">
     <div class="rounded-3xl bg-blue-600 text-white px-8 py-12 text-center">
-      <h2 class="text-3xl font-bold" data-i18n="cta.title">Pronto para organizar o seu condomínio?</h2>
-      <p class="mt-3 text-blue-100" data-i18n="cta.subtitle">Crie sua conta em minutos. Sem cartão de crédito.</p>
-      <a href="#" id="cta-start" class="mt-6 inline-flex px-6 py-3 rounded-full bg-white text-blue-600 hover:bg-blue-50 font-semibold" data-i18n="cta.button">Começar grátis</a>
+      <h2 class="text-3xl font-bold" data-i18n="contact.title">Nos envie uma mensagem</h2>
+      <p class="mt-3 text-blue-100" data-i18n="contact.subtitle">Conte o que você precisa. Respondemos o mais rápido possível.</p>
+      <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+        <a id="contact-email" href="#" class="px-6 py-3 rounded-full bg-white text-blue-600 hover:bg-blue-50 font-semibold">contato@disalvoit.com.br</a>
+        <a id="contact-whatsapp" href="#" class="px-6 py-3 rounded-full border border-white/40 hover:bg-blue-500 font-semibold" data-i18n="contact.whatsapp">WhatsApp</a>
+      </div>
     </div>
   </section>
 
   <!-- Footer -->
   <footer class="border-t border-gray-100 dark:border-gray-800">
     <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500 dark:text-gray-400">
-      <div class="flex items-center gap-2">
-        <img src="assets/logo-icon.svg" alt="DSCondominio" class="h-6" />
-        <span data-i18n="footer.copy">© 2026 DSCondominio. Todos os direitos reservados.</span>
-      </div>
+      <span data-i18n="footer.copy">© 2026 disalvoIT. Todos os direitos reservados.</span>
       <div class="flex gap-5">
-        <a href="#features" class="hover:text-blue-600" data-i18n="nav.features">Funcionalidades</a>
-        <a href="#pricing" class="hover:text-blue-600" data-i18n="nav.pricing">Planos</a>
+        <a href="#services" class="hover:text-blue-600" data-i18n="nav.services">Serviços</a>
+        <a href="dscondominio/" class="hover:text-blue-600">DSCondominio</a>
+        <a href="privacidade.html" class="hover:text-blue-600" data-i18n="nav.privacy">Privacidade</a>
+        <a href="#contact" class="hover:text-blue-600" data-i18n="nav.contact">Fale conosco</a>
       </div>
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="site.js"></script>
 </body>
 </html>

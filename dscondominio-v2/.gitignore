@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Android signing (keep local only — never commit)
+android/upload-key.keystore
+android/keystore.env
