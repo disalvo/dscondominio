@@ -5,6 +5,7 @@ import PageBreadcrumb from "../components/common/PageBreadCrumb"
 import api from "../services/api"
 import { useAuthStore } from "../stores/authStore"
 import { useTheme } from "../context/ThemeContext"
+import { apiErrorMessage } from "../utils/apiError"
 
 function PasswordStrength({ password }: { password: string }) {
   if (!password) return null
@@ -107,8 +108,8 @@ export default function UserProfiles() {
    await api.put(`/v1/usuarios/${user.id}`, { nome, bloco, unidade })
    setUser({ ...user, nome, bloco, unidade })
    toast.success("Perfil atualizado com sucesso!")
-   } catch (err: any) {
-   toast.error(err.response?.data?.msg || "Erro ao atualizar perfil")
+   } catch (err) {
+   toast.error(apiErrorMessage(err, "Erro ao atualizar perfil"))
    } finally {
    setSavingNome(false)
    }
@@ -133,8 +134,8 @@ export default function UserProfiles() {
       setSenhaAtual("")
       setNovaSenha("")
       setConfirmSenha("")
-    } catch (err: any) {
-      toast.error(err.response?.data?.msg || "Erro ao alterar senha")
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Erro ao alterar senha"))
     } finally {
       setSavingSenha(false)
     }
@@ -150,8 +151,8 @@ export default function UserProfiles() {
         email_boletos: notifBoletos ? "1" : "0",
       })
       toast.success("Preferências salvas!")
-    } catch (err: any) {
-      toast.error(err.response?.data?.msg || "Erro ao salvar preferências")
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Erro ao salvar preferências"))
     } finally {
       setSavingNotif(false)
     }

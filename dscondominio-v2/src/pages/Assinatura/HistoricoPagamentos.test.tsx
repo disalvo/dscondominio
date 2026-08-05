@@ -13,7 +13,7 @@ vi.mock("react-hot-toast", () => ({
 }))
 
 vi.mock("../../stores/authStore", () => ({
-  useAuthStore: vi.fn((selector: any) => {
+  useAuthStore: vi.fn((selector?: (store: unknown) => unknown) => {
     const store = {
       user: { id: 1, nome: "Test", perfil: "S", condominio_id: 1 },
     }

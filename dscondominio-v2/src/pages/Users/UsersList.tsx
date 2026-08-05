@@ -5,6 +5,7 @@ import { useAuthStore } from "../../stores/authStore"
 import { useUsuarios, type Usuario } from "../../hooks/useUsuarios"
 import UsuarioView from "../../components/usuarios/UsuarioView"
 import toast from "react-hot-toast"
+import { apiErrorMessage } from "../../utils/apiError"
 
 export default function UsersList() {
   const user = useAuthStore((s) => s.user)
@@ -69,8 +70,8 @@ export default function UsersList() {
       toast.success("Morador atualizado com sucesso.")
       setShowEditModal(false)
       setSelectedUsuario(null)
-    } catch (err: any) {
-      toast.error(err.response?.data?.msg || "Falha ao atualizar morador.")
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Falha ao atualizar morador."))
     }
   }
 
@@ -82,8 +83,8 @@ export default function UsersList() {
       toast.success("Morador removido.")
       setShowDeleteConfirm(false)
       setSelectedUsuario(null)
-    } catch (err: any) {
-      toast.error(err.response?.data?.msg || "Falha ao remover morador.")
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Falha ao remover morador."))
     }
   }
 
@@ -95,8 +96,8 @@ export default function UsersList() {
       toast.success(`${selectedUsuario.nome} agora é síndico.`)
       setShowTornarSindicoConfirm(false)
       setSelectedUsuario(null)
-    } catch (err: any) {
-      toast.error(err.response?.data?.msg || "Falha ao alterar perfil.")
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Falha ao alterar perfil."))
     }
   }
 

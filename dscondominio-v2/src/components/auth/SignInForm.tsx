@@ -6,6 +6,7 @@ import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
 import Button from "../ui/button/Button";
 import { useAuthStore } from "../../stores/authStore";
+import { apiErrorMessage } from "../../utils/apiError"
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -35,9 +36,9 @@ export default function SignInForm() {
       } else {
         navigate("/");
       }
-    } catch (err: any) {
+    } catch (err) {
       setError(
-        err.response?.data?.msg || err.response?.data?.message || err.message || "Credenciais inválidas. Verifique seu email e senha."
+        apiErrorMessage(err, "Credenciais inválidas. Verifique seu email e senha.")
       );
     }
   };

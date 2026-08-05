@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react"
 import api from "../services/api"
+import { apiErrorMessage } from "../utils/apiError"
 
 export interface Pagamento {
   id: number
@@ -63,8 +64,8 @@ export default function usePagamentos() {
       setPage(result.page)
       setTotalPagoPeriodo(result.total_pago_periodo)
       setProximoVencimento(result.proximo_vencimento)
-    } catch (err: any) {
-      const msg = err.response?.data?.msg || err.message || "Erro ao buscar pagamentos."
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Erro ao buscar pagamentos.")
       setError(msg)
     } finally {
       setLoading(false)

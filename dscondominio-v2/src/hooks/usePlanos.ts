@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import api from "../services/api"
+import { apiErrorMessage } from "../utils/apiError"
 
 export interface Plano {
   id: number
@@ -35,8 +36,8 @@ export default function usePlanos() {
       } else {
         setPlanos(response.data.result)
       }
-    } catch (err: any) {
-      const msg = err.response?.data?.msg || err.response?.data?.message || err.message || "Erro ao carregar planos."
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Erro ao carregar planos.")
       setError(msg)
     } finally {
       setLoading(false)

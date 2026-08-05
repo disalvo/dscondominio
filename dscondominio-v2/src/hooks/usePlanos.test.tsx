@@ -5,7 +5,7 @@ const mockGet = vi.fn()
 
 vi.mock("../services/api", () => ({
   default: {
-    get: (...args: any[]) => mockGet(...args),
+    get: (...args: unknown[]) => mockGet(...args),
   },
 }))
 

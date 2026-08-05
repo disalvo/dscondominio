@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import PageMeta from '../../components/common/PageMeta';
 import PageBreadcrumb from '../../components/common/PageBreadCrumb';
 import api from '../../services/api';
+import { apiErrorMessage } from '../../utils/apiError'
 
 interface Enquete {
   id: number;
@@ -34,8 +35,8 @@ export default function EnquetesList() {
     try {
       const response = await api.get('/v1/enquetes');
       setEnquetes(response.data.data || response.data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch enquetes');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to fetch enquetes'));
     } finally {
       setLoading(false);
     }
@@ -88,8 +89,8 @@ export default function EnquetesList() {
       setShowModal(false);
       setFormData({ titulo: '', opcoes: [''] });
       fetchEnquetes();
-    } catch (err: any) {
-      setFormError(err.response?.data?.msg || err.message || 'Failed to create enquete');
+    } catch (err) {
+      setFormError(apiErrorMessage(err, 'Failed to create enquete'));
     } finally {
       setSaving(false);
     }

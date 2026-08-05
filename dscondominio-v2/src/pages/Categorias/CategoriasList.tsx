@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import PageMeta from '../../components/common/PageMeta';
 import PageBreadcrumb from '../../components/common/PageBreadCrumb';
 import api from '../../services/api';
+import { apiErrorMessage } from '../../utils/apiError'
 
 interface Categoria {
   id: number;
@@ -23,8 +24,8 @@ export default function CategoriasList() {
     try {
       const response = await api.get('/v1/categorias');
       setCategorias(response.data.data || response.data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch categorias');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to fetch categorias'));
     } finally {
       setLoading(false);
     }

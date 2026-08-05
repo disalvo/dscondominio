@@ -5,6 +5,7 @@ import PageMeta from '../../components/common/PageMeta';
 import PageBreadcrumb from '../../components/common/PageBreadCrumb';
 import DatePicker from '../../components/form/date-picker';
 import api from '../../services/api';
+import { apiErrorMessage } from '../../utils/apiError'
 
 interface Reserva {
   id: number;
@@ -80,8 +81,8 @@ export default function ReservasList() {
       } else {
         throw new Error(data?.msg || 'Invalid response format');
       }
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch reservas');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to fetch reservas'));
     } finally {
       setLoading(false);
     }
@@ -92,7 +93,7 @@ export default function ReservasList() {
       const response = await api.get('/v1/recursos');
       const data = response.data.data || response.data;
       setRecursos(Array.isArray(data) ? data : []);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to fetch recursos', err);
     }
   };
@@ -107,8 +108,8 @@ export default function ReservasList() {
       setShowModal(false);
       reset({ recurso_id: '', data: '', horario: '' });
       fetchReservas();
-    } catch (err: any) {
-      const msg = err.response?.data?.msg || err.message || 'Failed to create reservation';
+    } catch (err) {
+      const msg = apiErrorMessage(err, 'Failed to create reservation');
       toast.error(msg);
       setFormError(msg);
     } finally {

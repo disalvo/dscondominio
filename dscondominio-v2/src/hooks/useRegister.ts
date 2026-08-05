@@ -1,5 +1,6 @@
 import { useState } from "react"
 import api from "../services/api"
+import { apiErrorMessage } from "../utils/apiError"
 
 // Types para os endpoints de registro
 export interface RegisterCondominioData {
@@ -110,12 +111,9 @@ export default function useRegister() {
       }
 
       return response.data
-    } catch (err: any) {
+    } catch (err) {
       const msg =
-        err.response?.data?.msg ||
-        err.response?.data?.message ||
-        err.message ||
-        "Erro ao criar condomínio. Tente novamente."
+        apiErrorMessage(err, "Erro ao criar condomínio. Tente novamente.")
       setError(msg)
       return null
     } finally {
@@ -147,12 +145,9 @@ export default function useRegister() {
         condominio: response.data.result.condominio,
         email_sindico: response.data.result.email_sindico,
       }
-    } catch (err: any) {
+    } catch (err) {
       const msg =
-        err.response?.data?.msg ||
-        err.response?.data?.message ||
-        err.message ||
-        "Token de convite inválido ou expirado"
+        apiErrorMessage(err, "Token de convite inválido ou expirado")
       setError(msg)
       return null
     } finally {
@@ -191,12 +186,9 @@ export default function useRegister() {
       }
 
       return response.data
-    } catch (err: any) {
+    } catch (err) {
       const msg =
-        err.response?.data?.msg ||
-        err.response?.data?.message ||
-        err.message ||
-        "Erro ao registrar. Tente novamente."
+        apiErrorMessage(err, "Erro ao registrar. Tente novamente.")
       setError(msg)
       return null
     } finally {

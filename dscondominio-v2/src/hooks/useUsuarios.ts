@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from "react"
 import api from "../services/api"
+import { apiErrorMessage } from "../utils/apiError"
 
 const ITEMS_PER_PAGE = 15
 
@@ -34,8 +35,8 @@ export function useUsuarios(condominioId: number | undefined) {
       const res = await api.get(`/v1/usuarios?condominio_id=${condominioId}`)
       const data = Array.isArray(res.data) ? res.data : res.data?.data || []
       setUsuarios(data)
-    } catch (err: any) {
-      setError(err.response?.data?.msg || "Erro ao carregar moradores.")
+    } catch (err) {
+      setError(apiErrorMessage(err, "Erro ao carregar moradores."))
     } finally {
       setLoading(false)
     }

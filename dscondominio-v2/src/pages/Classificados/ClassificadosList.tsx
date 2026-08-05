@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import PageMeta from '../../components/common/PageMeta';
 import PageBreadcrumb from '../../components/common/PageBreadCrumb';
 import api from '../../services/api';
+import { apiErrorMessage } from '../../utils/apiError'
 
 interface Classificado {
   id: number;
@@ -39,8 +40,8 @@ export default function ClassificadosList() {
     try {
       const response = await api.get('/v1/classificados');
       setClassificados(response.data.data || response.data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch classificados');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to fetch classificados'));
     } finally {
       setLoading(false);
     }
@@ -72,8 +73,8 @@ export default function ClassificadosList() {
         whatsapp: false,
       });
       fetchClassificados();
-    } catch (err: any) {
-      setFormError(err.response?.data?.msg || err.message || 'Failed to create classificado');
+    } catch (err) {
+      setFormError(apiErrorMessage(err, 'Failed to create classificado'));
     } finally {
       setSaving(false);
     }

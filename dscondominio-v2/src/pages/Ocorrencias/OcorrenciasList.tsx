@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import PageMeta from '../../components/common/PageMeta';
 import PageBreadcrumb from '../../components/common/PageBreadCrumb';
 import api from '../../services/api';
+import { apiErrorMessage } from '../../utils/apiError'
 
 interface Ocorrencia {
   id: number;
@@ -38,8 +39,8 @@ export default function OcorrenciasList() {
     try {
       const response = await api.get('/v1/ocorrencias');
       setOcorrencias(response.data.data || response.data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch ocorrencias');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to fetch ocorrencias'));
     } finally {
       setLoading(false);
     }
@@ -70,8 +71,8 @@ export default function OcorrenciasList() {
         publica: false,
       });
       fetchOcorrencias();
-    } catch (err: any) {
-      setFormError(err.response?.data?.msg || err.message || 'Failed to create ocorrencia');
+    } catch (err) {
+      setFormError(apiErrorMessage(err, 'Failed to create ocorrencia'));
     } finally {
       setSaving(false);
     }

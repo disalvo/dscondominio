@@ -89,7 +89,7 @@ export const useAuthStore = create<AuthState>()(
       login: async (email: string, senha: string, unidade?: number) => {
         set({ isLoading: true })
         try {
-          const payload: any = { email, senha }
+          const payload: { email: string; senha: string; unidade?: number } = { email, senha }
           if (unidade) payload.unidade = unidade
 
           const response = await api.post("/v1/login", payload)

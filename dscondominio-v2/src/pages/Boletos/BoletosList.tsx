@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import PageMeta from '../../components/common/PageMeta';
 import PageBreadcrumb from '../../components/common/PageBreadCrumb';
 import api from '../../services/api';
+import { apiErrorMessage } from '../../utils/apiError'
 
 interface Boleto {
   id: number;
@@ -27,8 +28,8 @@ export default function BoletosList() {
       const response = await api.get('/v1/boletos');
       // Assume mapping of the old Lumen responses
       setBoletos(response.data.data || response.data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch boletos');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to fetch boletos'));
     } finally {
       setLoading(false);
     }

@@ -6,6 +6,7 @@ import { useAuthStore } from "../../stores/authStore"
 import { useDocumentos, type Documento } from "../../hooks/useDocumentos"
 import DocumentoView from "../../components/documentos/DocumentoView"
 import toast from "react-hot-toast"
+import { apiErrorMessage } from "../../utils/apiError"
 
 interface ArquivoResponse {
   id: number
@@ -117,8 +118,8 @@ export default function DocumentosList() {
       setShowModal(false)
       resetAddForm()
       refetch()
-    } catch (err: any) {
-      toast.error(err.response?.data?.msg || "Falha ao cadastrar documento.")
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Falha ao cadastrar documento."))
     }
   }
 
@@ -140,8 +141,8 @@ export default function DocumentosList() {
       setShowRenameModal(false)
       setSelectedDoc(null)
       refetch()
-    } catch (err: any) {
-      toast.error(err.response?.data?.msg || "Falha ao renomear.")
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Falha ao renomear."))
     }
   }
 
@@ -154,8 +155,8 @@ export default function DocumentosList() {
       setShowDeleteConfirm(false)
       setSelectedDoc(null)
       refetch()
-    } catch (err: any) {
-      toast.error(err.response?.data?.msg || "Falha ao remover documento.")
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Falha ao remover documento."))
     }
   }
 

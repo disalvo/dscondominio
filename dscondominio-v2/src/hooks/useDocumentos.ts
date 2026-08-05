@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from "react"
 import api from "../services/api"
+import { apiErrorMessage } from "../utils/apiError"
 
 const ITEMS_PER_PAGE = 15
 
@@ -58,8 +59,8 @@ export function useDocumentos(condominioId: number | undefined) {
       const res = await api.get(`/v1/documentos?${params}`)
       const data = Array.isArray(res.data) ? res.data : res.data?.data || []
       setDocumentos(data)
-    } catch (err: any) {
-      setError(err.response?.data?.msg || "Erro ao carregar documentos.")
+    } catch (err) {
+      setError(apiErrorMessage(err, "Erro ao carregar documentos."))
     } finally {
       setLoading(false)
     }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import PageMeta from '../../components/common/PageMeta';
 import PageBreadcrumb from '../../components/common/PageBreadCrumb';
+import { apiErrorMessage } from '../../utils/apiError'
 
 interface RelatorioOption {
   titulo: string;
@@ -63,8 +64,8 @@ export default function RelatoriosList() {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-    } catch (err: any) {
-      setError(err.message || 'Failed to download report');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to download report'));
     } finally {
       setLoading(false);
     }

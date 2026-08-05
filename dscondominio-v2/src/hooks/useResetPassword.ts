@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import api from "../services/api";
 import toast from "react-hot-toast";
+import { apiErrorMessage } from "../utils/apiError"
 
 export interface PasswordStrength {
   score: number;
@@ -82,12 +83,9 @@ export function useResetPassword(token: string | null): UseResetPasswordReturn {
         setTimeout(() => {
           window.location.href = "/signin";
         }, 2000);
-      } catch (err: any) {
+      } catch (err) {
         const msg =
-          err.response?.data?.msg ||
-          err.response?.data?.message ||
-          err.message ||
-          "Erro ao redefinir senha. Tente novamente.";
+          apiErrorMessage(err, "Erro ao redefinir senha. Tente novamente.");
         setError(msg);
         toast.error(msg);
       } finally {

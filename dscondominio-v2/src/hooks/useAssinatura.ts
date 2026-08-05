@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback } from "react"
 import api from "../services/api"
 import toast from "react-hot-toast"
+import { apiErrorMessage } from "../utils/apiError"
 
 export interface PlanoInfo {
   id: number
@@ -67,8 +68,8 @@ export default function useAssinatura() {
       } else {
         setAssinatura(response.data.result)
       }
-    } catch (err: any) {
-      const msg = err.response?.data?.msg || err.response?.data?.message || err.message || "Erro ao buscar status."
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Erro ao buscar status.")
       setError(msg)
     } finally {
       setLoading(false)
@@ -94,8 +95,8 @@ export default function useAssinatura() {
       }
       toast.success("Plano contratado com sucesso!")
       return true
-    } catch (err: any) {
-      const msg = err.response?.data?.msg || err.response?.data?.message || err.message || "Erro ao contratar plano."
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Erro ao contratar plano.")
       setError(msg)
       toast.error(msg)
       return false
@@ -118,8 +119,8 @@ export default function useAssinatura() {
       toast.success("Assinatura cancelada com sucesso.")
       setAssinatura(null)
       return true
-    } catch (err: any) {
-      const msg = err.response?.data?.msg || err.response?.data?.message || err.message || "Erro ao cancelar."
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Erro ao cancelar.")
       setError(msg)
       toast.error(msg)
       return false

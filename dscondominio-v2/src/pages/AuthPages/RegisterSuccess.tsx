@@ -36,7 +36,7 @@ export default function RegisterSuccess() {
       setCopied(true)
       toast.success("Link copiado para área de transferência!")
       setTimeout(() => setCopied(false), 2000)
-    } catch (err) {
+    } catch {
       toast.error("Não foi possível copiar o link")
     }
   }

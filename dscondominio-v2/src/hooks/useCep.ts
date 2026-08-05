@@ -59,7 +59,7 @@ export default function useCep() {
 
       setAddress(mappedAddress)
       return mappedAddress
-    } catch (err) {
+    } catch {
       setError("Erro ao buscar CEP. Tente novamente.")
       return null
     } finally {

@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import api from "../services/api";
 import toast from "react-hot-toast";
+import { apiErrorMessage } from "../utils/apiError"
 
 export interface UseForgotPasswordReturn {
   email: string;
@@ -36,12 +37,9 @@ export function useForgotPassword(): UseForgotPasswordReturn {
         toast.success(
           "Se o e-mail existir na base, você receberá um link para criar uma nova senha."
         );
-      } catch (err: any) {
+      } catch (err) {
         const msg =
-          err.response?.data?.msg ||
-          err.response?.data?.message ||
-          err.message ||
-          "Erro ao solicitar redefinição de senha. Tente novamente.";
+          apiErrorMessage(err, "Erro ao solicitar redefinição de senha. Tente novamente.");
         setError(msg);
         toast.error(msg);
       } finally {
