@@ -26,7 +26,7 @@ older AngularJS/Laravel pair is kept for history.
 The product started in **PHP 5.6** (Lumen API + AngularJS). It has been ported
 forward version by version: PHP 7.3/8.0 on Lumen 8 for v1, then a rewrite of the
 API as Laravel 12 on PHP 8.2+ with a React 19 front end (v2). The next step is
-the latest PHP release; both generations live side by side here.
+PHP 8.6; both generations live side by side here.
 
 ## What the API does
 
